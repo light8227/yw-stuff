@@ -157,6 +157,8 @@
   "6103": "object_3d_apply_blink_effect", // params: (hash/string: target, float: intensity, float: frameDuration, int: unk3) - works on models may work on other elements
   "6813": "object_3d_is_chara_load_not_over",
   "6852": "object_3d_play_chara_anim",
+  "6865": "object_3d_set_chara_mesh_visibility", // (params: Object3D, Mesh, isVisible)
+  "6866": "object_3d_is_chara_mesh_visible" // (params: Object3D, Mesh)
   "12003": "async_write_save",
   "12004": "async_load_save", // in 1s only: (int loadAutosaveSlot = 0)
   "13005": "load_telop_handle", // params: (string: filePath) returns handle e.g. $object0 = sub13005("data/menu/battle_telop/pierrot_time_<LG>.xi");
