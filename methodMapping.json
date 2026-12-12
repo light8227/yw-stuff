@@ -48,7 +48,7 @@
   "1122": "pad_response_set_pen", // keeps the type-6 (script) entry w/ the highest id & writes the bool into its pen byte; params: (bool: pen) use w/ 1110/1112
    // TODO: document 1125, 1126
   "1130": "ctrl_get_cpad_x", // no params
-  "1131": "ctrl_get_cpad_y", // no params
+  "1131": "ctrl_get_cpad_x", // no params
   "1132": "ctrl_get_right_stick_x", // no params
   "1133": "ctrl_get_right_stick_y", // no params
   "1200": "ctrl_pen_is_not_on_main", // unofficial name; params (opt int: key); inverse of 1201, see below:
@@ -83,6 +83,8 @@
   "2190": "layer_inc", // returns bool; no params; pushes a render/camera layer
   "2191": "layer_dec", // returns bool; no params
   "2192": "get_current_layer", // no params;
+  "2193": "state_push_obj", // runs ywCEnv::StatePushObject(objID, screen) where objID comes from [env+0x2B48]+0x10; params: (opt int: screen = -1)
+  "2194": "state_pop_obj", // runs ywCEnv::StatePopObject(objID, screen) objID comes from the same place as 2193; params: (opt int: screen = -1)
   "2202": "build_res_seq_bg",
   "2203": "build_res_seq",
   // TODO: figure out in more detail what this actually does before adding "2209": "state_stack_check", // no params
@@ -116,6 +118,7 @@
   "2514": "bright_fade_all_refresh", // walks all fade entries of the fade manager, OR-ing bit0 into the state bytes to force a refresh; returns 1; no params
   "2519": "is_bright_fade_all_not_over", // no params;
   "2600": "timer_reset", // calls ywCEnv::Timer_Reset() on the env, returns 1; no params
+  "2601": "countdown_setup_view",  // stores the CRC32 of the argument at env+0xdde8 then calls ywCEnv::Countdown_SetUpView; params: (hash/string: viewName)
   "2610": "timer_start", // zeroes the float time counter @ env+0x1B0, which is read by 2611 (timer_get_elapsed); no params
   "2611": "timer_get_elapsed", // returns the float at env+0x13b0 aka the elapsed time since sub2610; no params
   "2710": "bg_load_cache_clear", // lxpCBGLoadManager::CacheClear(1, 0, 0) on env bg load mngr @ env+0x10B0; no params
@@ -159,7 +162,7 @@
   "3307": "sky_is_exist", // params: (string: skyName) checks if the specified sky has been loaded
   "3308": "sky_is_enable",
   "3309": "sky_is_enable_all",
-  "3310": "setup_sky", // inlined lfwCEnv::ResSky_Setup(screen, sky*): resolves the sky by name & stores it as active sky of screen slot 0-6; engine variant of sub3302 load_sky's active step
+  "3310": "setup_sky", // inlined lfwCEnv::ResSky_Setup(screen, sky*): resolves the sky by name & stores it as active sky of screen slot 0-6; engine ver of sub3302 load_sky's active step
   "3311": "get_active_sky_name",
   "3320": "delete_light_all",
   "3321": "delete_light",
@@ -229,8 +232,9 @@
   "3572": "finalize_sprite_container", // no params
   "3574": "object_2d_anm_prim",
   "3575": "object_2d_anm_prim2",
+  "3576": "object_2d_anm_prim_end", // resolves & closes the anm primitive batch w/ __lxpCPrim::Build_EndQuads + Stack_End; params: (hash/string: obj)
   "3700": "delete_model_all",
-  "3701": "delete_model", // params: (string/hash: modobject2D)
+  "3701": "delete_model", // params: (string/hash: object2D)
   "3702": "load_model",
   "3703": "load_model_sync",
   "3704": "load_model_layer0",
@@ -285,29 +289,90 @@
   "4010": "assign_camera_layer", // params: (int: layer, string: cameraName) layer 0 is the default used for normal overworld  & menu rendering = camera layer 1 is higher and can be used to override it and so on.
   "4011": "get_camera_by_layer", // params: (int: layer)
   "4021": "camera_is_exist", // params: (int: layer) returns 1 if a camera exists at the specified layer else 0
+  "4100": "is_camera_pos_moving", // uses lxpCCameraControl::IsMovePosVal; params: (int: layer)
+  "4101": "ctrl_get_camera_pos", // reads the pos block & flush mover; params: (int: layer, out: x, out: y, out: z)
   "4102": "ctrl_camera_set_pos", // params: (int: layer 0-6, numeric: X, numeric: Y, numeric: Z)
   "4103": "ctrl_camera_pos_interp", // params: (int: layer, numeric: XPos, numeric: YPos, numeric: ZPos, numeric: duration, int: mode)
+  "4104": "ctrl_camera_pos_interp_add", // additive ver of 4103; passes value + current to MovePosVal; params: (int: layer, numeric: x, numeric: y, numeric: z, numeric: duration, int: mode)
   "4105": "is_camera_interp_not_over", // params: (int: layer)
-  "4107": "ctrl_camera_set_pos_ofs", //  params: (int: layer 0-6, numeric: X, numeric: Y, numeric: Z)
+  "4106": "ctrl_get_camera_pos_ofs", // params: (int: layer, out: x, out: y, out: z)
+  "4107": "ctrl_camera_set_pos_ofs", // params: (int: layer 0-6, numeric: X, numeric: Y, numeric: Z)
   "4108": "ctrl_camera_pos_ofs_interp", // ofs ver of 4103 (ctrl_camera_pos_interp; MovePosVal); params: (int: layer, numeric: X, Y, Z, numeric: duration, int: mode)
+  "4109": "ctrl_camera_pos_ofs_interp_add", // additive ver of 4109
+  "4110": "is_camera_pos_all_moving", // uses lxpCCameraControl::IsMovePosAll; params: (int: layer)
+  "4111": "ctrl_get_camera_pos_all", // params: (int: layer, out: posX, out: posY, out: posZ, out: ofsX, out: ofsY, out: ofsZ)
+  "4120": "is_camera_ref_moving", // uses lxpCCameraControl::IsMoveRefVal; params: (int: layer)
+  "4121": "ctrl_get_camera_ref", // params: (int: layer, out: x, out: y, out: z)
   "4122": "ctrl_camera_set_ref", // params: (int: layer 0-6, numeric: X, numeric: Y, numeric: Z)
   "4123": "ctrl_camera_ref_interp", // params; (int: layer, numeric: XPos, numeric: YPos, numeric: ZPos, numeric: duration, int: mode)
+  "4124": "ctrl_camera_ref_interp_add", // additive ver of 4123
+  "4125": "is_camera_ref_ofs_moving", // uses lxpCCameraControl::IsMoveRefOfs; params: (int: layer)
+  "4126": "ctrl_get_camera_ref_ofs", // params: (int: layer, out: x, out: y, out: z)
   "4127": "ctrl_camera_set_ref_ofs", // params: (int: layer 0-6, numeric: X, numeric: Y, numeric: Z)
   "4128": "ctrl_camera_ref_ofs_interp", // ofs ver of 4123 (ctrl_camera_ref_interp; MoveRefVal); params: (int: layer, numeric: X, Y, Z, numeric: duration, int: mode)
-  "4142": "ctrl_camera_set_fov", // set ver of 4143 (ctrl_camera_fov; MoveFovVal); params: (int: layer 0-6, numeric: fov)
+  "4129": "ctrl_camera_ref_ofs_interp_add", // additive ver of 4128
+  "4130": "is_camera_ref_all_moving", // uses lxpCCameraControl::IsMoveRefAll; params: (int: layer)
+  "4131": "ctrl_get_camera_ref_all", // params: (int: layer, out: refX, out: refY, out: refZ, out: ofsX, out: ofsY, out: ofsZ)
+  "4140": "is_camera_fov_moving", // uses lxpCCameraControl::IsMoveFovVal; params: (int: layer)
+  "4141": "ctrl_get_camera_fov", //  params: (int: layer, out: fov)
+  "4142": "ctrl_camera_set_fov",// set ver of 4143 (ctrl_camera_fov; MoveFovVal); params: (int: layer 0-6, numeric: fov)
   "4143": "ctrl_camera_fov", // params: (0, int: fov (radians), transitionDurationScale, interpolation)
+  "4144": "ctrl_camera_fov_interp_add", // additive ver of 4143
   "4145": "is_camera_tilt_not_over", // params: (int: layer)
+  "4146": "ctrl_get_camera_tilt", //  params: (int: layer, out: tilt)
+  "4147": "ctrl_camera_set_tilt", // uses lxpCCameraControl::SetFovOfs; params: (int: layer, numeric: tilt)
   "4148": "ctrl_camera_tilt_interp", // params: (int: layer, float: tiltAngle, float: duration, int: mode)
+  "4149": "ctrl_camera_tilt_interp_add", // additive ver of 4148:
+  "4150": "is_camera_fov_all_moving", // useslxpCCameraControl::IsMoveFovAll; params: (int: layer)
+  "4151": "ctrl_get_camera_fov_all",  // params: (int: layer, out: fov, out: tilt)
+  "4160": "ctrl_get_camera_near_clip", // params: (int: layer, out: nearClip)
   "4161": "ctrl_camera_near_clip", // params: (0, float: nearClip)
+  "4170": "ctrl_get_camera_roll", // params: (int: layer, out: roll)
+  "4171": "ctrl_camera_set_roll", // uses lxpCCameraControl::SetRoll; params: (int: layer, numeric: roll)
+  "4180": "ctrl_get_camera_far_clip", // params: (int: layer, out: farClip)
   "4181": "ctrl_camera_far_clip", // params: (int: layer? set to 0, float: distance)
-  "4200": "ctrl_camera_set_depth_level_3D", //  set ver of 4202 (ctrl_camera_depth_level_3D; MoveDptLvl); params: (int: layer, numeric: depthLevel)
+  "4200": "ctrl_camera_set_depth_level_3D", // set ver of 4202 (ctrl_camera_depth_level_3D; MoveDptLvl); params: (int: layer, numeric: depthLevel)
+  "4201": "ctrl_get_camera_depth_level_3D", // reads the 3D depth-level block at +0x3c0 (current +0x3dc); params: (int: layer, out: depthLevel)
   "4202": "ctrl_camera_depth_level_3D", // params: (0, float: time?, float: depthLevel?, numeric: unk3)
+  "4203": "ctrl_camera_depth_level_3D_add", // additive ver of 4202
+  "4204": "is_camera_depth_level_moving_3D", // uses IsMoveDptLvl w/ type 1 (3D); params: (int: layer)
+  "4205": "ctrl_camera_set_depth_level_rate_3D", // uses SetDptLvlRate w/ type 1 (3D); params: (int: layer, numeric: rate)
+  "4206": "ctrl_get_camera_depth_level_rate_3D", // params: (int: layer, out: rate)
   "4207": "ctrl_camera_depth_level_rate_3D",
+  "4208": "ctrl_camera_depth_level_rate_3D_add", // additive ver of 4207
+  "4209": "is_camera_depth_level_rate_moving_3D", // uses IsMoveDptLvlRate w/ type 1 (3D); params: (int: layer)
+  "4210": "ctrl_camera_set_depth_range_2D", // uses SetDptRng with type 0 (2D); params: (int: layer, numeric: depthRange)
+  "4211": "ctrl_get_camera_depth_range_2D", // params: (int: layer, out: depthRange)
   "4212": "ctrl_camera_depth_range_2D",
+  "4213": "ctrl_camera_depth_range_2D_add", // additive ver of 4212
+  "4214": "is_camera_depth_range_moving_2D", // uses IsMoveDptRng w/ type 0 (2D); params: (int: layer)
+  "4215": "ctrl_camera_set_depth_range_rate_2D", // uses SetDptRngRate w/ type 0 (2D); params: (int: layer, numeric: rate)
+  "4216": "ctrl_get_camera_depth_range_rate_2D", // params: (int: layer, out: rate)
+  "4217": "ctrl_camera_depth_range_rate_2D", // uses MoveDptRngRate w/ type 0 (2D); params: (int: layer, numeric: rate, numeric: duration, int: mode)
+  "4218": "ctrl_camera_depth_range_rate_2D_add", // additive ver of 4217
+  "4219": "is_camera_depth_range_rate_moving_2D", // uses IsMoveDptRngRate w/ type 0 (2D); params: (int: layer)
   "4220": "ctrl_camera_set_depth_range_3D", // set ver of 4222 (ctrl_camera_depth_range_3D; MoveDptRng); params: (int: layer, numeric: depthRange)
+  "4221": "ctrl_get_camera_depth_range_3D", // params: (int: layer, out: depthRange)
   "4222": "ctrl_camera_depth_range_3D",
+  "4223": "ctrl_camera_depth_range_3D_add", // additive ver of 4222
+  "4224": "is_camera_depth_range_moving_3D", // uses IsMoveDptRng w/ type 1 (3D); params: (int: layer)
+  "4225": "ctrl_camera_set_depth_range_rate_3D", // uses SetDptRngRate w/ type 1 (3D); params: (int: layer, numeric: rate)
+  "4226": "ctrl_get_camera_depth_range_rate_3D", // params: (int: layer, out: rate)
   "4227": "ctrl_camera_depth_range_rate_3D",
+  "4228": "ctrl_camera_depth_range_rate_3D_add", // additive ver of 4227
+  "4229": "is_camera_depth_range_rate_moving_3D", // uses IsMoveDptRngRate w/ type 1 (3D); params: (int: layer)
+  "4230": "ctrl_camera_set_depth_level_2D", // uses SetDptLvl w/ type 0 (2D); params: (int: layer, numeric: depthLevel)
+  "4231": "ctrl_get_camera_depth_level_2D", //  params: (int: layer, out: depthLevel)
+  "4232": "ctrl_camera_depth_level_2D", // uses MoveDptLvl w/ type 0 (2D); params: (int: layer, numeric: depthLevel, numeric: duration, int: mode)
+  "4233": "ctrl_camera_depth_level_2D_add", // additive ver of 4232
+  "4234": "is_camera_depth_level_moving_2D", // uses IsMoveDptLvl w/ type 0 (2D); params: (int: layer)
+  "4235": "ctrl_camera_set_depth_level_rate_2D", // uses SetDptLvlRate w/ type 0 (2D); params: (int: layer, numeric: rate)
+  "4236": "ctrl_get_camera_depth_level_rate_2D", // params: (int: layer, out: rate)
+  "4237": "ctrl_camera_depth_level_rate_2D", // uses MoveDptLvlRate w/ type 0 (2D); params: (int: layer, numeric: rate, numeric: duration, int: mode)
+  "4238": "ctrl_camera_depth_level_rate_2D_add", // additive ver of 4237
+  "4239": "is_camera_depth_level_rate_moving_2D", // uses IsMoveDptLvlRate w/ type 0 (2D); params: (int: layer)
   "4302": "ctrl_camera_shake", // params: (0, float: amplitudeX, float: amplitudeY, float: durationScale, int: shakeType)
+  "4303": "ctrl_camera_shake_ex", // 6-arg ver of 4302 (ctrl_camera_shake); params: (int: layer, float: ampX, float: ampY, float: durationScale, int: shakeType, int: extra)
   "4400": "camera_3dpt_to_2dpt",
   "4401": "camera_3dpt_to_2dpt2",
   "4402": "overworld_pos_to_screen", // params: (int: 0, float/int: x, float/int: y, float/int: z, variable: outSX, variable: outSY, variable: outSZ)
@@ -577,6 +642,7 @@
   "6121": "object_3d_get_tint",
   "6200": "object_3d_scale_is_moving",
   "6201": "object_3d_get_scale",
+  "6202": "object_3d_set_scale", // 3D ver of 5202; params: (hash/string: object3D, float: scaleX, float: scaleY, float: scaleZ)
   "6203": "object_3d_move_scale",
   "6204": "object_3d_move_scale2",
   "6205": "object_3d_scale_is_moving_ofs",
@@ -599,14 +665,14 @@
   "6244": "object_3d_move_pos2",
   "6245": "object_3d_pos_is_moving_ofs",
   "6246": "object_3d_get_pos_ofs",
-  "6247": "object_3d_move_pos_target", // flushes the obj3D pos mover, compares (X,Y,Z) w/ the mover target, refreshes the value triple; params: (hash/string: object3D, float: X, float: Y, float: Z)
+  "6247": "object_3d_move_pos_target", // flushes the obj3D pos mover, cmps (X,Y,Z) w/ the mover target, refreshes val triple; params: (hash/string: object3D, float: X, float: Y, float: Z)
   "6248": "object_3d_move_pos_ofs",
   "6249": "object_3d_move_pos_ofs2",
   "6250": "object_3d_pos_is_moving2",
   "6251": "object_3d_get_pos_all",
   "6252": "object_3d_get_pos_world", // resolves obj3D by name/handle, computes parent-mult world matrix w/ lfwCObj3D::__Pst_MulParent + CalcMatrix, writes its translation to out vars; note optional trailing (inX,inY,inZ) vector is transformed by that world matrix, default (0,0,0) = the object's world position; therefore params: (hash/string/int: object3D, outX, outY, outZ, opt float: inX, inY, inZ) - pretty cool
-  "6260": "object_3d_attr_opacity_is_moving_old", // appears to be legacy? calls lfwCEnv::Obj3D_IsMovingALP(screen, attr); nearly identical to 6320 (Obj3D_AttrAlphaIsMoving) but this variant also skips objects with the +0x158 flag bit set (haven't checked what that means). params: (int: screen, int: attr)
-  "6261": "object_3d_move_attr_opacity_old", // appears to be legacy? calls lfwCEnv::Obj3D_MoveALP(screen, attr, target, rate, LXP_MOVE); 6323 is the newer AttrAlphaMove variant - the variant takes an extra bool; regardless params: (int: screen, int: attr, float: targetAlpha, float: rate, int: moveType)
+  "6260": "object_3d_attr_opacity_is_moving_old", // appears to be legacy? calls lfwCEnv::Obj3D_IsMovingALP(screen, attr); nearly identical to 6320 (Obj3D_AttrAlphaIsMoving) but this ver also skips objects with the +0x158 flag bit set (haven't checked what that means). params: (int: screen, int: attr)
+  "6261": "object_3d_move_attr_opacity_old", // appears to be legacy? calls lfwCEnv::Obj3D_MoveALP(screen, attr, target, rate, LXP_MOVE); 6323 is the newer AttrAlphaMove ver - the ver takes an extra bool; regardless params: (int: screen, int: attr, float: targetAlpha, float: rate, int: moveType)
   "6262": "object_3d_set_attr_opacity_old", // appears to be legacy? identical to 6322, params: (int: screen, int: attr, float: alpha)
   "6270": "object_3d_set_pos_shake", // 3d equiv of 5281; params: (hash/string: object3D, float: ampX, float: ampY, float: ampZ) inlined lfwCObj3D::PosShk_Set(Vector3): resolves obj3D by name, flushes any pending pos-shake interpolation, writes the shake amplitude triple, and a refresh flag @ 0x46B
   "6271": "object_3d_get_pos_shake", // params: (hash/string: object3D, outX, outY, outZ) its inlined lfwCObj3D::PosShk_Get; it flushes pos-shake mover then writes current shake amplitude triple to the outVars iirc theres no 2d equiv of this (atleast in 1m)
@@ -940,16 +1006,16 @@
   "14800": "play_bgm", // SND_Open(SND_PORT 2 = BGM, frmt 1, pool 4, {name}); opens the BGM stream and returns handle (use w/ play_stream to start it and 14805 is_music_opening to wait); params: (string: musicName)
   "14801": "play_music5",
   "14802": "play_event_music", // SND_Open(port 4 = EVE, frmt 1, pool 4) w/ the track name: opens an event-music stream & returns handle; params: (string: trackName)
-  "14803": "play_voice",  // MakeSEName(name, YW_SND_TALKER) + SND_Open(port 5 = VOICE): opens a voice stream and returns handle; params: (string: voiceName)
+  "14803": "play_voice", // MakeSEName(name, YW_SND_TALKER) + SND_Open(port 5 = VOICE): opens a voice stream and returns handle; params: (string: voiceName)
   "14804": "play_sound_effect", // yw::CSoundManager::SE_Play(pool, id, uint, bool) for numeric track ids, or MakeSEName + lxpCSoundManager::EFF_Open2 + SoundEffect::Play2 for string names: plays a sound effect; params: (int: trackNumber, opt string: seName, ...)
   "14805": "is_music_opening", // __lxpCSoundStream::IsOpening on handle's stream; returns 1 while the opened stream is still loading - use w/ 14800/14802/14803; params: (int: soundHandle)
   "14806": "play_stream", // lxpCSoundManager::STR_Play(handle, fade, flags): starts playback of an opened stream via the per-port player table (ports 2-5) params: (int: soundHandle, opt float: fade = 1.0, opt int: mode)
-  "14807": "is_music_playing_by_handle", //  yw::CSoundManager::SND_IsPlaying(handle): returns 1 while the stream is playing (including its fade-out phase); params: (int: soundHandle)
+  "14807": "is_music_playing_by_handle", // yw::CSoundManager::SND_IsPlaying(handle): returns 1 while the stream is playing (including its fade-out phase); params: (int: soundHandle)
   "14808": "stop_stream", // lxpCSoundManager::STR_Stop(handle, fadeCount) (+ criAtomExPlayer_Stop in 1m) fade-out stop of opened stream; params: (int: soundHandle, opt int: fadeCount)
   "14809": "close_stream", // yw::CSoundManager::SND_Close(handle, uint); releases opened stream; params: (int: soundHandle, opt int)
   "14810": "get_current_bgm", // reads current-BGM handle slot (slot 2 where 2 = BGM, 3 = SUR, 4 = EVE, 5 = VOICE)
    // todo: figure out what 14811 is - in 1m it's a stub
-  "14812": "get_bgm_play_pos",  // __lxpCSoundStream::GetPlayPos for cur BGM stream; no params - returns the playback pos
+  "14812": "get_bgm_play_pos", // __lxpCSoundStream::GetPlayPos for cur BGM stream; no params - returns the playback pos
   "14813": "dup_sound_table_string",
   "14814": "set_chara_create_flag", // no params
   "14815": "get_current_sur", // 14810 (get_current_bgm) but for sur
@@ -962,7 +1028,7 @@
   "14823": "is_stream_paused", // inlined __lxpCSoundStream::IsPause on the given handle's stream; params: (int: soundHandle) - returns bool
   "14824": "get_stream_play_pos_by_idx", // same as 14821 but by slot; params: (int: streamSlot)
   "14825": "pause_stream", // lxpCSoundManager::STR_Pause(handle, bool, uint); params: (int: soundHandle, bool: pause, opt int: fadeCount)
-  "14826": "set_bgm_auto_fade",  // writes snd mngr's auto-fade req block; params: (int: nextId, bool idk, bool idc, float: fadeTime)
+  "14826": "set_bgm_auto_fade", // writes snd mngr's auto-fade req block; params: (int: nextId, bool idk, bool idc, float: fadeTime)
   "14827": "update_bgm_stream", // TODO: confirm
   "15102": "create_yokai", // returns handle, params: (hash: ParamID, int: unk set to 2, int: unk set to 0, int: unk set to 3, int: unk set to 0, int: unk set to -1, int: unk set to 1)
   "15114": "get_equipped_wallpaper", // no params; in yw2 it's 1: Cool Blue, 2: Antique Blossoms etc
