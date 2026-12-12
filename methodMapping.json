@@ -1,11 +1,12 @@
 {
   "20": "call", // return 0 (Calls another method by name or crc with all arguments, ignoring the first one)
+  "21": "call2", // alias for sub20 (executes the same exact code)
   "40": "typeof", // return 0 (Gets the type of the static or variable value)
   "111": "to_number", // return 0 (Validates a literal value or variable to another variable. Ints and floats remain unchanged, other types coerce to 0.)
   "500": "log", // return 0 (no-op)
   "501": "format", // return 0 (Formats a string like printf)
   "502": "utf8_to_wide", // return 0 (Converts a UTF-8 encoded string into a UTF-16 (wide) string).
-  "503": "substring", // return 0 (Cuts a string at the beginning by n bytes)
+  "503": "substring", // return 0  (params: (string: text, int: index) Returns the nth char of a string; returns undefined on a negative or out of range index)
   "510": "parameter_count", // return 0 (returns the amount of input parameters of the current function)
   "520": "random", // return 0 (Take one random from the n arguments and use it as the ceiling to create a random value)
   "521": "crc16", // return 0 (0, the value of the argument, or the CRC16 of the string)
@@ -31,7 +32,7 @@
   "1101": "ctrl_btn_pressed", // same params as other variant
   "1103": "ctrl_btn_held", // param: (int: key)
   //1110: "assign_controller_callback",
-  //1113: "get_user_input_data", // params: (int: Key)
+  //1113: "get_user_input_data" // params: (int: Key)
   "1130": "get_analog_x", // no params
   "1131": "get_analog_y", // no params
   "1201": "ctrl_pen_is_on_main", // official name, formerly named "is_touchscreen_pressed", // no params
@@ -42,10 +43,17 @@
   "2001": "return_title", // no params; immediately kicks the player back to the title screen without warning or saving - generally don't use this but if you do use ReturnTitle() from prog common as it handles 0x141DC04D for you
   "2100": "is_menu_event_not_over", // no params;
   "2104": "start_menu_event", // params: (int: MenuNum, opt any: menuParams)
+  // update 16th Januray 2026
   "2106": "get_user_input_lock_state", // no params; getter version of set_user_input_lock_state()
+  // update 2nd December 2025
   "2109": "set_user_input_lock_state", // params: (int: shouldLock) if 0 allows/unlocks user input if 1, locks it; used during UI modal loading to prevent race condition bugs
+  // update 1st February 2026
   "2110": "run_engine_command", // I debated for a while as to how to handle this; params: (int: engineCommand, any: paramA, any: paramB...) handles things from asynchronous network ops to save file I/O and more!
+  // update 14th December 2025
   "2120": "get_delta_time", // no params; returns ms elapsed since last frame * 30
+  "2202": "build_res_seq_bg",
+  "2203": "build_res_seq",
+  "2210": "play_seq_by_crc",
   "2211": "spawn_coroutine", // params: (string/hash: Function)
   "2220": "set_coroutine", // params: (string/hash: function)
   "2221": "set_coroutine_ex", // params: (string/hash: function, ...any: ...params)
@@ -55,35 +63,133 @@
   "2512": "bright_fade_all", // params: (float: intensity, numeric: duration)
   "2519": "is_bright_fade_all_not_over", // no params;
   "2728": "async_task_not_over",
+  "2966": "delete_res_all2",
+  "3000": "delete_res_all",
+  "3009": "res_is_enable_all",
+  // update 1st December 2025
   "3010": "set_overworld_render_mode", // params: (int: screenMode, opt int: modeArg) this has too many cases to explain here
+  "3011": "objects_set_ctrl_state",
+  "3012": "objects_set_step_state",
+  "3013": "objects_set_draw_state",
+  "3018": "object_group_set_draw",
+  "3030": "set_screen_3daex_flag",
+  "3051": "set_capture_enable",
   "3300": "sky_delete_all",
   "3301": "delete_sky",
   "3302": "load_sky", // loads a sky (.xk) file params: (string/hash: res, string: filePath) i.e. sub3302("mb_res_a_sky", "sky/default");
+  "3303": "load_sky2",
+  "3304": "load_sky_bg",
+  "3305": "load_sky3",
+  "3306": "load_sky_by_filepath",
   "3307": "sky_is_exist", // params: (string: skyName) checks if the specified sky has been loaded
+  "3308": "sky_is_enable",
+  "3309": "sky_is_enable_all",
+  "3311": "get_active_sky_name",
+  "3320": "delete_light_all",
+  "3321": "delete_light",
+  "3322": "load_light",
+  "3323": "load_light2",
+  "3324": "load_light3",
+  "3325": "load_light4",
+  "3326": "preload_light",
+  "3327": "light_is_exist",
+  "3328": "light_is_enable",
+  "3329": "light_is_enable_all",
+  "3340": "delete_font_all",
+  "3341": "delete_font",
   "3342": "load_font_by_filepath", // e.g. sub3342("mm_res_name_fnt", "fnt/ft_sml");
-  "3401": "delete_xi", // params: (string/hash: res) unloads the specified resource
-  "3402": "load_xi", // params: (string: res, string: filePath)
-  "3407": "xi_is_exist",
+  "3343": "load_font2",
+  "3344": "load_font3",
+  "3345": "load_font4",
+  "3346": "preload_font",
+  "3347": "font_is_exist",
+  "3348": "font_is_enable",
+  "3349": "font_is_enable_all",
+  "3400": "delete_img_all",
+  "3401": "delete_img", // params: (string/hash: res) unloads the specified resource
+  "3402": "load_img", // params: (string: res, string: filePath)
+  "3403": "load_img2",
+  "3404": "load_img3",
+  "3405": "load_img4",
+  "3406": "preload_img",
+  "3407": "img_is_exist",
+  "3408": "img_is_enable",
+  "3409": "img_is_enable_all",
+  "3410": "load_img5",
+  "3411": "load_img6",
+  "3412": "load_img7",
+  "3413": "load_img8",
+  "3414": "load_img9",
+  "3415": "load_img10",
   "3420": "get_img_width", // params: (string/hash: resourceName) returns int: imageWidth in pixels
   "3421": "get_img_height", // params: (string/hash: resourceName) returns int: imageHeight in pixels
   "3433": "is_file_at_location", // params: (string: FilePath)
-  "3501": "delete_img", // params: (anmID)
-  "3502": "load_img", // params: fileName (without extension) and relative file path; checks language fa (locale dependant) then the main fa to find it i.e. data/menu/mm_wmap, can be a .xa and a .xi - used to be called load_xi
-  "3510": "img_is_exist", // params: (string: elementName)
-  "3570": "init_img_container", // params: (string/hash: Element)
-  "3571": "attach_sprite_img", // params: (string/hash: Element, string/hash: Resource, int: XOffset, int: YOffset, int: slot?)
+  "3480": "object_2d_img_prim",
+  "3481": "object_2d_img_prim2",
+  "3482": "delete_anm_all",
+  "3500": "delete_spr_image_all",
+  "3501": "delete_spr_image", // params: (anmID)
+  "3502": "load_spr_image", // params: fileName (without extension) and relative file path; checks language fa (locale dependant) then the main fa to find it i.e. data/menu/mm_wmap, can be a .xa and a .xi - used to be called load_xi
+  "3503": "load_spr_image2",
+  "3504": "load_spr_image3",
+  "3505": "load_spr_image4",
+  "3506": "preload_spr_image",
+  "3507": "spr_image_build_end",
+  // update: 30th November 2025
+  "3510": "anm_is_exist", // params: (string: elementName) checks if an ANMC resource has been loaded
+  "3511": "anm_is_enable",
+  "3512": "anm_is_enable_all",
+  "3570": "init_sprite_container", // params: (string/hash: Element)
+  "3571": "attach_sprite_element", // params: (string/hash: Element, string/hash: Resource, int: XOffset, int: YOffset, int: slot?)
   "3572": "finalize_sprite_container", // no params
+  "3574": "object_2d_anm_prim",
+  "3575": "object_2d_anm_prim2",
+  "3700": "delete_model_all",
   "3701": "delete_model", // params: (string/hash: modobject2D)
   "3702": "load_model",
+  "3703": "load_model2",
+  "3704": "load_model3",
+  "3705": "load_model4",
+  "3706": "preload_model",
+  "3707": "model_build_end",
+  // update 2nd March 2026
   "3710": "model_is_exist", // no params; returns 1 if the model resource has been loaded yet else 0
+  "3711": "model_is_enable",
+  "3712": "model_is_enable_all",
+  "3730": "search_chara_res",
   "3800": "mobiclip_delete_all",
   "3801": "mobiclip_delete",
   "3802": "mobiclip_load",
+  "3803": "mobiclip_play",
   "3804": "mobiclip_pause",
+  "3805": "mobiclip_resume",
+  "3810": "mobiclip_is_enable",
   "3812": "mobiclip_is_over",
   "3813": "mobiclip_is_load_not_over",
   "3820": "mobiclip_get_current_time",
+  "3850": "delete_base_res_all",
+  "3851": "delete_base_res",
   "3852": "load_xr_by_filepath",
+  "3853": "load_xr2",
+  "3854": "load_xr3",
+  "3855": "load_xr4",
+  "3856": "preload_xr",
+  "3857": "xr_build_end",
+  "3860": "xr_is_exist",
+  "3861": "xr_is_enable",
+  "3862": "xr_is_enable_all",
+  "3900": "delete_mdl_all",
+  "3901": "delete_mdl",
+  "3902": "load_mdl",
+  "3903": "load_mdl2",
+  "3904": "load_mdl3",
+  "3905": "load_mdl4",
+  "3906": "preload_mdl",
+  "3907": "mdl_build_end",
+  "3910": "mdl_is_exist",
+  "3911": "mdl_is_enable",
+  "3912": "mdl_is_enable_all",
+  "4000": "delete_camera_all",
   "4001": "delete_camera", // params: (string/hash: cameraName)
   "4002": "register_camera", // params: (string: cameraName, int: mode) type 0 = Locked (Normal), 1 = Unlocked (Preview?), 2 = Unk, 3 = Unk, 4 = Unk, 5+ = Unk
   "4010": "assign_camera_layer", // params: (int: layer, string: cameraName) layer 0 is the default used for normal overworld  & menu rendering = camera layer 1 is higher and can be used to override it and so on.
@@ -96,6 +202,7 @@
   "4145": "is_camera_tilt_not_over", // params: (int: layer)
   "4148": "ctrl_camera_tilt_interp", // params: (int: layer, float: tiltAngle, float: duration, int: mode)
   "4161": "ctrl_camera_near_clip", // params: (0, float: nearClip)
+  // update 7th Februrary 2026
   "4181": "ctrl_camera_far_clip", // params: (int: layer? set to 0, float: distance)
   "4202": "ctrl_camera_depth_level_3D", // params: (0, float: time?, float: depthLevel?, numeric: unk3)
   "4207": "ctrl_camera_depth_level_rate_3D",
@@ -103,111 +210,572 @@
   "4222": "ctrl_camera_depth_range_3D",
   "4227": "ctrl_camera_depth_range_rate_3D",
   "4302": "ctrl_camera_shake", // params: (0, float: amplitudeX, float: amplitudeY, float: durationScale, int: shakeType)
+  "4400": "camera_3dpt_to_2dpt",
+  "4401": "camera_3dpt_to_2dpt2",
   "4402": "overworld_pos_to_screen", // params: (int: 0, float/int: x, float/int: y, float/int: z, variable: outSX, variable: outSY, variable: outSZ)
+  "4403": "camera_2dpt_to_3dpt",
+  "4404": "camera_3dpt_to_2dpt3",
+  "4405": "camera_2dpt_to_3dpt2",
   "4500": "load_camera_motion", // params: (string/hash: cameraName, string?: motion?, int: mode?)
+  "4501": "build_camera",
   "4611": "register_camera2", // params: (string: cameraName, int: mode) type 0 = Locked (Normal), 1 = Unlocked (Preview?), 2 = Unk, 3 = Unk, 4 = Unk, 5+ = Unk
   "5000": "object_2d_delete_all",
   "5001": "object_2d_delete", // params: (hash/string: ElementID/ElementName), note: it is highly recommended to use does_element_exist first before attempting to delete an element
   "5002": "create_object_2d", // params: (string: elementName, int: screen, int: XPos, int: YPos, opt int: unk5, opt string: ClickEvent, opt string: ClickTextureA, opt string: ClickTextureB); screen of 0 = top, 1 = bottom
   "5003": "create_object_2d2", // params: (string: elementName, int: screen, int: XPos, int: YPos); difference between this and create_element is currently unclear
+  // update 23rd December 2025
   "5005": "object_2d_set_visibility", // finally decided to double check and document it; params: (hash/string: object2D, int: visibility)
   "5008": "object_2d_set_visibility2", // same params as set_element_visibility; differences are unclear (skips anim?)
+  // update 10th December 2025
   "5009": "object_2d_is_exist", // params: (hash/string: ElementID/ElementName)
+  "5010": "object_2d_search_child",
+  "5011": "object_2d_get_parent",
+  "5012": "object_2d_reset_parent",
   "5013": "object_2d_set_parent", // params: (string/hash: ChildElement, string/hash: ParentElement)
-  "5023": "set_object_2d_priority",
+  "5014": "object_2d_reset_parent_all",
+  "5015": "object_2d_set_parent2",
+  "5021": "object_2d_set_screen",
+  "5023": "object_2d_move_screen",
   "5031": "object_2d_set_pen_callback", // params: (int/hash: UIElement, string/hash: CallbackFunction)
   "5032": "assign_object_2d_basic_ui_callback", // params: same as assign_advanced_ui_callback but dosent have clickfunction
   "5033": "assign_object_2d_advanced_ui_callback", // params: (hash: UIElementHash aka CRC32 of filename, string: normalfunction, string: touchfunction, string: clickfunction) i.e. assign_advanced_ui_callback($local2, "MenuList_MatrixNormal", "MenuList_MatrixTouch", "Menu_MatrixClick"); // assign_advanced_ui_callback; $local2 is the CRC32 hash of the button object's name
+  "5034": "object_2d_set_pen_callback2",
+  "5041": "object_2d_play_ev_callback",
+  "5042": "object_2d_play_seq_by_index",
   "5043": "object_2d_bind_ev_callback", // params: (element, callback)
+  "5044": "object_2d_interrupt_seq",
   "5045": "object_2d_get_property", // params: (string/hash: object2D, int: property)
   "5046": "set_object_2d_property", // params: (string/hash: object2D, int: property, numeric: propertyValue)
+  "5051": "object_2d_add_collision",
   "5052": "object_2d_get_rect_bounds", // params: (object2D, out_x, out_y, out_w, out_h) mutates the values
+  "5060": "object_2d_is_active",
+  "5061": "object_2d_is_enable_ctrl",
+  "5062": "object_2d_is_enable_step",
+  "5063": "object_2d_is_enable_draw",
   "5100": "object_2d_opacity_animation_is_occuring", // params: (hash/string: targetElement) returns 1 if an animation is occuring else 0
+  "5101": "object_2d_get_opacity",
   "5102": "set_object_2d_opacity", // finally stopped being lazy and confirmed it so I can document it - params: (hash/string: element, float: opacity) 1f = fully opaque and 0f = invisible
   "5103": "set_object_2d_opacity_fade", // params: (hash/string: element, float: TargetOpacity, int: FrameCount, optional int: unk3) 1f = fully opaque and 0f = invisible
   "5112": "set_object_2d_tint", // applies a multiplicative tint to a UI element params: (hash/string: UIElementID/Name, float: red, float: green, float: blue); this cannot be stacked - set_tint mostly works on images - use set_text_colour for text
+  // update 8th Februrary 2026
   "5113": "object_2d_set_tint_animated", // params: (hash/string: elementName, float: red, float: green, float: blue, int: duration, int: animType)
+  "5114": "object_2d_set_tint_animated2",
+  "5121": "object_2d_get_tint",
+  "5200": "object_2d_scale_is_moving",
+  "5201": "object_2d_get_scale",
+  // update 26th December 2025
   "5202": "object_2d_set_scale", // params: (hash/string: object2D, float: scaleX, float: scaleY)
   "5203": "object_2d_set_scale_animated", // params: (hash/string: element, float: scaleX, float: scaleY, int/float: duration, int: easing)
+  "5204": "object_2d_move_scale",
+  "5206": "object_2d_get_scale_ofs",
+  "5207": "object_2d_move_scale_ofs",
+  "5208": "object_2d_move_scale_ofs2",
+  "5209": "object_2d_move_scale_ofs3",
+  "5210": "object_2d_scale_is_moving2",
+  "5211": "object_2d_get_scale_z",
+  "5220": "object_2d_rot_is_moving",
+  "5221": "object_2d_get_rot",
+  "5222": "object_2d_set_rot",
+  "5223": "object_2d_move_rot",
+  "5224": "object_2d_move_rot2",
+  "5225": "object_2d_rot_is_moving_ofs",
+  "5226": "object_2d_get_rot_ofs",
+  "5227": "object_2d_set_rot_ofs",
+  "5228": "object_2d_move_rot3",
+  "5229": "object_2d_move_rot4",
+  "5230": "object_2d_rot_is_moving2",
+  "5231": "object_2d_get_rot_all",
+  "5234": "object_2d_get_rot2",
+  "5235": "setup_object_2d_rot_div",
+  "5236": "object_2d_move_rot5",
+  "5237": "calc_object_2d_rot_div_val",
+  "5238": "object_2d_get_rot3",
   "5240": "object_2d_tween_is_not_over", // params: (string/hash: Element)
   "5241": "object_2d_get_drag_delta", // params: (object2D, out_dx, out_dy) mutates the values
   "5242": "object_2d_move", // params: (string/hash: object2D, int: XPos, int: YPos) moves the element to the specified position
   "5243": "tween_object_2d", // params: (string/hash: Element, int: x, int: y, int: duration, int: mode?)
+  "5244": "object_2d_move_pos",
   "5245": "object_2d_move_animation_is_not_over", // params: (string/hash: Element) returns 1 if still occuring else 0
   "5246": "object_2d_get_offset", // params: (string/hash: Element, variable: outX, variable: outY)
   "5247": "object_2d_set_offset", // params: (string/hash: object2D, int: XDelta, int: YDelta) applies an offset to the element from it's base position by XDelta piexls in the X-axis and YDelta pixels in the Y-axis. Does not stack
   "5248": "set_object_2d_animation_smooth", // params: (int: XOffset, int: YOffset, int: frameDuration, int: easing?) - note: since it's a setter (0, 0, 30, 0) animates it over to it's original position
+  "5250": "object_2d_pos_is_moving2",
   "5253": "set_object_2d_pos_relative", // params: (hash/string: element, int: x, int: y) - sets the element position relative to it's parent
-  "5430": "object_2d_set_img", // params: (string/hash: object2D, string/hash: resourceName, optional: sprX, optional: sprY)
+  "5260": "object_2d_depth_is_moving",
+  "5261": "object_2d_get_depth",
+  "5262": "object_2d_set_depth",
+  "5265": "object_2d_depth_is_moving_ofs",
+  "5266": "object_2d_get_depth_ofs",
+  "5267": "object_2d_set_depth_ofs",
+  "5268": "object_2d_depth_move_ofs",
+  "5270": "object_2d_depth_is_moving2",
+  "5271": "object_2d_get_depth_all",
+  "5281": "object_2d_set_pos_shake",
+  "5282": "object_2d_shake_pos",
+  "5283": "object_2d_shake_pos2",
+  "5284": "object_2d_is_active2",
+  "5300": "object_2d_res_delete",
+  "5301": "object_2d_search_res",
+  "5302": "object_2d_nearest_res",
+  "5303": "object_2d_count_res_range",
+  "5304": "object_2d_search_res_range",
+  "5310": "object_2d_delete_attr",
+  "5311": "object_2d_search_attr",
+  "5312": "object_2d_nearest_attr",
+  "5320": "object_2d_attr_opacity_is_moving",
+  "5322": "object_2d_set_attr_opacity",
+  "5323": "object_2d_move_attr_opacity",
+  "5325": "object_2d_set_attr_active",
+  "5326": "object_2d_set_attr_enable_ctrl",
+  "5327": "object_2d_set_attr_enable_step",
+  "5328": "object_2d_set_attr_enable_draw",
+  "5329": "object_2d_attr_tint_is_moving",
+  "5330": "object_2d_set_attr_tint",
+  "5331": "object_2d_move_attr_tint",
+  "5340": "object_2d_delete_attr2",
+  "5341": "object_2d_search_attr2",
+  "5343": "object_2d_set_attr_active2",
+  "5344": "object_2d_set_attr_enable_ctrl2",
+  "5345": "object_2d_set_attr_enable_step2",
+  "5346": "object_2d_set_attr_enable_draw2",
+  "5400": "object_2d_res_reset",
+  "5410": "setup_object_2d_movie",
+  "5411": "play_object_2d_movie",
+  "5412": "add_object_2d_movie_layer",
+  "5413": "add_object_2d_movie_layer2",
+  "5420": "setup_object_2d_color",
+  "5430": "object_2d_assign_res", // params: (string/hash: object2D, string/hash: resourceName, optional: sprX, optional: sprY)
+  "5432": "setup_object_2d_img2",
+  "5435": "object_2d_img_prim_begin",
   "5437": "assign_object_2d_res_rect", // params: (string/hash: object2D, string/hash: resourceName, int: x, int: y, int: width, int: height)
-  "5600": "object_2d_set_texture", // params: (hash/string: object2D, hash/string: anmRes)
-  "5622": "set_object_2d_texture_animated", // params: (hash/string: object2D, hash/string: anmRes, optional unsigned: animationNum)
+  "5440": "setup_object_2d_capture",
+  "5445": "setup_object_2d_blur",
+  "5450": "setup_object_2d_dof",
+  "5461": "object_2d_get_uv",
+  "5466": "object_2d_get_uv_ofs",
+  "5475": "setup_object_2d_easy_dof",
+  "5490": "setup_object_2d_easy_dof2",
+  "5491": "setup_object_2d_easy_dof3",
+  "5500": "setup_object_2d_canvas",
+  "5510": "clear_object_2d_canvas",
+  "5511": "setup_object_2d_canvas_history",
+  "5512": "object_2d_set_canvas_pen_width",
+  "5513": "object_2d_set_canvas_eraser_width",
+  "5521": "set_object_2d_canvas_pen_color",
+  "5530": "object_2d_canvas_undo_prev",
+  "5531": "object_2d_canvas_undo_next",
+  "5535": "paint_object_2d_canvas",
+  "5600": "object_2d_set_anm_res", // params: (hash/string: object2D, hash/string: anmRes)
+  // update 5th Februrary 2026
+  "5622": "set_object_2d_anm_res_animated", // params: (hash/string: object2D, hash/string: anmRes, optional unsigned: animationNum)
+  "5626": "object_2d_anm_merge_string",
+  "5627": "object_2d_get_anm_by_id",
+  "5629": "object_2d_get_anm_frame",
+  "5640": "begin_object_2d_anm_merge",
+  "5641": "end_object_2d_anm_merge",
+  // update 4th January 2026
   "5642": "object_2d_set_anm", // params: (parentEl, anmId, XPos, YPos)
+  "5660": "setup_object_2d_numeric_anm",
+  "5663": "update_object_2d_numeric_anm",
+  "5664": "move_object_2d_numeric_anm",
+  "5670": "setup_object_2d_circle_gauge_anm",
+  "5671": "set_object_2d_circle_gauge_anm_val",
   "5800": "attach_object_2d_model", // params: (unk: handle/element, hash/string: vfx) use load_vfx first e.g. $local1 = load_vfx(0xD1B8BEF4h); $object0 = sub16503("map_jump_curtain_effect", 0, 200, 4, 1010); 	$local1 = sub5800($object0, 0xD1B8BEF4h);
+  "5801": "add_motion_res3",
+  "5802": "object_2d_is_chara_motion_exist",
+  "5810": "object_2d_set_chara_model_motion",
+  "5811": "object_2d_set_chara_motion_speed",
+  "5812": "object_2d_set_chara_motion_frame",
+  "5820": "object_2d_set_chara_img_motion",
+  "5822": "object_2d_set_chara_img_motion_frame",
+  "5830": "object_2d_set_chara_mtr_motion",
+  "5832": "object_2d_set_chara_mtr_motion_frame",
+  "5850": "object_2d_set_chara_motion_by_id",
+  "5851": "object_2d_set_chara_interp_frame",
+  "5852": "object_2d_play_chara_anim",
+  "5864": "object_2d_set_chara_mesh_color",
+  "5865": "object_2d_set_chara_mesh_visible",
+  "5866": "object_2d_is_chara_mesh_visible",
+  "5870": "object_2d_set_chara_sil_color",
+  "5872": "object_2d_set_chara_sil_open_edge_width",
+  "5875": "object_2d_set_chara_sil_alpha_all",
+  "5876": "setup_object_2d_extra_model",
+  "5879": "object_2d_set_chara_collision_prim",
+  "5882": "collect_object_2d_chara_combiner",
+  "5883": "reset_object_2d_extra_model",
+  "5885": "setup_object_2d_chara_replace",
+  "5886": "delete_object_2d_chara_replace",
+  "5887": "setup_object_2d_extra_res",
+  "5888": "setup_object_2d_extra_res2",
+  "5889": "reset_object_2d_extra_res",
+  "5890": "begin_object_2d_chara_merge",
+  "5891": "begin_object_2d_chara_merge2",
+  "5893": "end_object_2d_chara_merge",
+  "5900": "setup_object_2d_text",
   "5910": "delete_object_2d_text", // params: (string/hash: Element) clears all the text attached to the specified element
   "5911": "set_object_2d_text", // params: (hash/string: el, string: text) formerly called attach_text
   "5932": "object_2d_set_text_color", // params: (string/hash: object2D, float: R | int colour, float: G, float: B) e.g. set_text_colour(0x12345678h, 6) or set_text_colour(0x12345678h, 1.0f, 0.7f, 0.3f)
+  "5951": "update_object_2d_chara_res",
+  "5970": "setup_object_2d_line",
+  "5971": "setup_object_2d_line2",
+  "5972": "object_2d_line_begin",
+  "5973": "object_2d_line_add_point",
+  "5974": "object_2d_line_end",
+  "5976": "object_2d_line_set_point",
+  "5977": "object_2d_line_edit_bone",
+  "5978": "object_2d_line_set_col_ofs_width",
+  "5980": "object_2d_line_calc_collision",
+  "5981": "object_2d_line_move_point",
+  "5983": "object_2d_line_move_point2",
+  "5984": "object_2d_line_edit_bone2",
+  "5985": "object_2d_line_set_uv",
+  "5988": "object_2d_line_update_bones",
   "6000": "object_3d_delete_all",
   "6001": "delete_object_3d", // params: (res)
   "6002": "create_object_3d",
+  "6003": "create_object_3d2",
   "6009": "object_3d_is_exist", // params: (res)
+  "6010": "object_3d_search_child",
+  "6011": "object_3d_get_parent",
+  "6012": "object_3d_reset_parent",
+  "6013": "object_3d_set_parent",
+  "6014": "object_3d_reset_parent_all",
+  "6015": "object_3d_set_parent2",
+  "6021": "object_3d_set_screen",
+  "6023": "object_3d_move_screen",
+  "6031": "object_3d_set_pen_callback",
+  "6032": "object_3d_assign_basic_ui_callback",
+  "6033": "object_3d_assign_advanced_ui_callback",
+  "6034": "object_3d_set_pen_callback2",
+  "6041": "object_3d_play_ev_callback",
+  "6042": "object_3d_play_seq_by_index",
+  "6043": "object_3d_bind_ev_callback",
+  "6044": "object_3d_interrupt_seq",
   "6045": "object_3d_get_property",
   "6046": "object_3d_set_property",
+  "6051": "object_3d_add_collision",
+  "6052": "object_3d_add_collision2",
+  "6053": "object_3d_add_collision_box",
+  "6064": "search_light_res",
+  "6070": "object_3d_is_active",
+  "6071": "object_3d_is_enable_ctrl",
+  "6072": "object_3d_is_enable_step",
+  "6073": "object_3d_is_enable_draw",
+  "6101": "object_3d_get_opacity",
   "6102": "set_object_3d_opacity",
   "6103": "object_3d_apply_blink_effect", // params: (hash/string: target, float: intensity, float: frameDuration, int: unk3) - works on models may work on other elements
+  "6113": "object_3d_set_tint_animated",
+  "6114": "object_3d_set_tint_animated2",
+  "6121": "object_3d_get_tint",
+  "6200": "object_3d_scale_is_moving",
+  "6201": "object_3d_get_scale",
+  "6203": "object_3d_move_scale",
+  "6204": "object_3d_move_scale2",
+  "6205": "object_3d_scale_is_moving_ofs",
+  "6206": "object_3d_get_scale_ofs",
+  "6208": "object_3d_move_scale_ofs",
+  "6209": "object_3d_move_scale_ofs2",
+  "6211": "object_3d_get_scale_all",
+  "6220": "object_3d_rot_is_moving",
+  "6223": "object_3d_move_rot",
+  "6224": "object_3d_move_rot2",
+  "6225": "object_3d_rot_is_moving2",
+  "6226": "object_3d_get_rot",
+  "6228": "object_3d_move_rot3",
+  "6229": "object_3d_move_rot4",
+  "6230": "object_3d_rot_is_moving3",
+  "6231": "object_3d_get_rot_all",
+  "6240": "object_3d_pos_is_moving",
+  "6241": "object_3d_get_pos",
+  "6243": "object_3d_move_pos",
+  "6244": "object_3d_move_pos2",
+  "6245": "object_3d_pos_is_moving_ofs",
+  "6246": "object_3d_get_pos_ofs",
+  "6248": "object_3d_move_pos_ofs",
+  "6249": "object_3d_move_pos_ofs2",
+  "6250": "object_3d_pos_is_moving2",
+  "6251": "object_3d_get_pos_all",
+  "6252": "object_3d_opacity_is_moving",
+  "6260": "object_3d_attr_opacity_is_moving",
+  "6261": "object_3d_move_attr_opacity",
+  "6262": "object_3d_set_attr_opacity",
+  "6272": "object_3d_shake_pos",
+  "6273": "object_3d_shake_pos2",
+  "6274": "object_3d_is_active2",
+  "6310": "object_3d_delete_attr",
+  "6311": "object_3d_search_attr",
+  "6312": "object_3d_nearest_attr",
+  "6320": "object_3d_attr_opacity_is_moving",
+  "6322": "object_3d_set_attr_opacity",
+  "6323": "object_3d_move_attr_opacity",
+  "6325": "object_3d_set_attr_active",
+  "6326": "object_3d_set_attr_enable_ctrl",
+  "6327": "object_3d_set_attr_enable_step",
+  "6328": "object_3d_set_attr_enable_draw",
+  "6340": "object_3d_delete_attr2",
+  "6341": "object_3d_search_attr2",
+  "6343": "object_3d_set_attr_active2",
+  "6344": "object_3d_set_attr_enable_ctrl2",
+  "6345": "object_3d_set_attr_enable_step2",
+  "6346": "object_3d_set_attr_enable_draw2",
+  "6400": "object_3d_res_reset",
+  "6410": "setup_object_3d_movie",
+  "6411": "play_object_3d_movie",
+  "6412": "add_object_3d_movie_layer",
+  "6413": "add_object_3d_movie_layer2",
+  "6420": "setup_object_3d_color",
+  "6430": "setup_object_3d_img",
+  "6432": "setup_object_3d_img2",
+  "6437": "setup_object_3d_img_res_rect",
+  "6440": "setup_object_3d_capture",
+  "6445": "setup_object_3d_blur",
+  "6450": "setup_object_3d_dof",
+  "6490": "setup_object_3d_easy_dof",
+  "6491": "setup_object_3d_easy_dof2",
+  "6500": "setup_object_3d_canvas",
+  "6510": "clear_object_3d_canvas",
+  "6511": "setup_object_3d_canvas_history",
+  "6512": "object_3d_set_canvas_pen_width",
+  "6513": "object_3d_set_canvas_eraser_width",
+  "6521": "set_object_3d_canvas_pen_color",
+  "6530": "object_3d_canvas_undo_prev",
+  "6531": "object_3d_canvas_undo_next",
+  "6535": "paint_object_3d_canvas",
+  "6600": "object_3d_set_anm_res",
+  "6626": "object_3d_anm_merge_string",
+  "6627": "object_3d_get_anm_by_id",
+  "6629": "object_3d_get_anm_frame",
+  "6640": "begin_object_3d_anm_merge",
+  "6641": "end_object_3d_anm_merge",
+  "6642": "object_3d_set_anm",
+  "6800": "attach_object_3d_model",
+  "6801": "add_motion_res4",
+  "6802": "object_3d_is_chara_motion_exist",
+  "6810": "object_3d_set_chara_model_motion",
+  "6811": "object_3d_set_chara_motion_speed",
+  "6812": "object_3d_set_chara_motion_frame",
   "6813": "object_3d_is_chara_load_not_over",
+  "6820": "object_3d_set_chara_img_motion",
+  "6822": "object_3d_set_chara_img_motion_frame",
+  "6830": "object_3d_set_chara_mtr_motion",
+  "6832": "object_3d_set_chara_mtr_motion_frame",
+  "6850": "object_3d_set_chara_motion_by_id",
+  "6851": "object_3d_set_chara_interp_frame",
   "6852": "object_3d_play_chara_anim",
-  "6865": "object_3d_set_chara_mesh_visibility", // (params: Object3D, Mesh, isVisible)
-  "6866": "object_3d_is_chara_mesh_visible" // (params: Object3D, Mesh)
+  "6864": "object_3d_set_chara_mesh_color",
+  "6865": "object_3d_set_chara_mesh_visible",
+  "6866": "object_3d_is_chara_mesh_visible", // (params: Object3D, Mesh)
+  "6870": "object_3d_set_chara_sil_color",
+  "6872": "object_3d_set_chara_sil_open_edge_width",
+  "6875": "object_3d_set_chara_sil_alpha_all",
+  "6876": "setup_object_3d_extra_model",
+  "6877": "object_3d_get_chara_bone",
+  "6879": "object_3d_set_chara_collision_prim",
+  "6880": "object_3d_get_chara_bone2",
+  "6881": "object_3d_set_chara_collision_prim2",
+  "6882": "collect_object_3d_chara_combiner",
+  "6883": "reset_object_3d_extra_model",
+  "6885": "setup_object_3d_chara_replace",
+  "6886": "delete_object_3d_chara_replace",
+  "6887": "setup_object_3d_extra_res",
+  "6888": "setup_object_3d_extra_res2",
+  "6889": "reset_object_3d_extra_res",
+  "6890": "begin_object_3d_chara_merge",
+  "6891": "begin_object_3d_chara_merge2",
+  "6893": "end_object_3d_chara_merge",
+  "6900": "setup_object_3d_text",
+  "6911": "setup_object_3d_text2",
+  "6951": "update_object_3d_chara_res",
+  "6970": "setup_object_3d_line",
+  "6971": "setup_object_3d_line2",
+  "6972": "object_3d_line_begin",
+  "6973": "object_3d_line_add_point",
+  "6974": "object_3d_line_end",
+  "6976": "object_3d_line_set_point",
+  "6977": "object_3d_line_edit_bone",
+  "6978": "object_3d_line_set_col_ofs_width",
+  "6980": "object_3d_line_calc_collision",
+  "6981": "object_3d_line_move_point",
+  "6983": "object_3d_line_move_point2",
+  "6984": "object_3d_line_edit_bone2",
+  "6985": "object_3d_line_set_uv",
+  "6988": "object_3d_line_update_bones",
+  // 268, 51, 41,
+  "10010": "adjust_wait_frame",
+  "11004": "create_chara",
+  "11007": "delete_motion",
+  "11008": "delete_chara",
+  "11009": "get_chara_handle_for_ev",
+  "11012": "get_chara_res_name",
+  "11013": "copy_chara_mesh_visible",
+  "11014": "set_chara_culling",
+  "11015": "set_shadow_flag",
+  "11016": "set_shadow_bone",
+  "11017": "set_shadow_scale",
+  "11018": "get_draw_off_bit",
+  "11019": "set_draw_off_bit",
+  "11023": "set_look_at",
+  "11024": "reset_look_at",
+  "11025": "set_draw_force",
+  "11026": "set_chara_scale",
+  "11027": "set_chara_sil_width",
+  "11028": "set_chara_sil_openwidth",
+  "11029": "set_chara_sil_scalew",
+  "11031": "set_base_mot_no_load_flag",
+  "11040": "add_button_object",
+  "11041": "add_button_object2",
+  "11051": "assign_chara_handle",
+  "11052": "set_chara_mesh_visible",
+  "11053": "set_look_at_speed",
+  "11054": "reset_look_at_speed",
+  "11056": "get_chara_lxp_obj_name",
+  "11059": "set_event_motion_skip",
+  "11060": "set_chara_motion_skip",
+  "11061": "set_chara_footsound",
+  "11062": "set_shadow_type",
+  "11063": "set_shadow_roty",
+  "11064": "set_shadow_ray_cast",
+  "11065": "set_chara_attach_effect_draw",
+  "12000": "create_map",
   "12003": "async_write_save",
   "12004": "async_load_save", // in 1s only: (int loadAutosaveSlot = 0)
+  "12011": "map_filter_fade",
+  "12012": "enable_map_light",
+  "12013": "set_map_light_enable",
+  "12014": "set_map_enable",
+  "12015": "set_map_active",
+  "12016": "load_celestial_sphere",
+  "13000": "load_image",
+  "13002": "get_image_size",
+  "13003": "set_image_anm",
   "13005": "load_telop_handle", // params: (string: filePath) returns handle e.g. $object0 = sub13005("data/menu/battle_telop/pierrot_time_<LG>.xi");
   "13010": "display_special_scene", // (uiNum, uiParam) for a uiNum of 0 it displays a chapter where uiParam is the chapter num
+  "13012": "check_trigger2",
+  "13013": "check_trigger3",
+  "13014": "check_trigger4",
+  "13017": "get_bg_process_state2",
+  "13018": "get_bg_process_state3",
+  "13019": "get_bg_process_state4",
+  // update 11th December 2025
   "13030": "get_3ds_network_eula_accept_state", // no params; returns 1 if you have else 0
   "13031": "set_3ds_network_eula_accept_state", // makes the Ninteno 3DS Network TOS screen appear which will prompt you to accept
+  // update 2nd February 2026
   "13050": "get_gamecoin_num", // no params; returns the amount of Play Coins the player has
   "13051": "sub_gamecoin_num", // params: (int: count) reduces the player's Play Coins by count. A negative count will do nothing and you cannot subtract past 0 Play Coins and a float input will get truncated to an integer (and the same range checks apply) - overflows do not work either (in short increasing playcoins is impossible)
+  "13052": "get_flag_info2",
+  "13053": "get_flag_info3",
+  "13055": "get_chara_param_info2",
   "13101": "change_character", //parameters (0, baseid)
   "13109": "get_character", // params: (int: characterType, opt: characterIdent) returns the handle of the specified character (1, 1) gets the player, (3, string/hash: BaseID) gets an NPC e.g., (3, "i002000") gets the medallium
   "13134": "get_camera_pos", // params: (variable: outX, variable: outY, variable: outZ)
+  "13136": "get_chara_param_info3",
   "13144": "get_chara_name_by", // params: (string/hash: BaseID) returns the Name of the character at the specified BaseID
   "13155": "run_vehicle", // params: (int: vehicleType, int: unk, any: rideParam, hash/string: charaHandle, optional int: unkFlag) - YW3 ONWARDS! vehicleType 0 = Raft, 1 = Cart, 2 = Pony/Horse
+  "13200": "map_model_delete2",
+  "13201": "map_model_delete3",
   "13203": "get_current_map", // no params; returns the file name of the current map e.g. t101i02
+  "13214": "get_func_point_info2",
+  "13215": "get_func_point_info3",
+  "13216": "map_filter_grayscale2",
   "13220": "get_current_map2", // no params; returns the file name of the current map e.g. t101i02
+  "13221": "map_filter_grayscale3",
+  "13222": "map_filter_grayscale4",
+  "13223": "map_filter_grayscale5",
+  "13224": "map_filter_grayscale6",
+  "13225": "map_filter_grayscale7",
+  "13226": "map_filter_grayscale8",
+  "13227": "map_filter_grayscale9",
+  "13228": "map_filter_grayscale10",
   "13229": "set_map_build_pos",
   "13230": "is_map_build_not_over", // no params;
+  "13231": "map_filter_grayscale11",
+  "13232": "map_filter_grayscale12",
+  "13233": "map_filter_grayscale13",
+  "13234": "map_filter_grayscale14",
   "13239": "minimap_set_scale", // params: (float: XZoom, float: YZoom, int: easeTime (frames), int: easeType, 1 = exponential, 2 = linear etc)
+  "13250": "is_rpg_world_build2",
+  "13251": "is_rpg_world_build3",
+  "13400": "is_rpg_world_build4",
   "13401": "set_posry",
   "13405": "get_posry", // params: (string/hash: handle, variable: outX, variable: outY, variable: outZ, variable: outRot) - rot is y rotation I believe and you can set any of the out params to 0 if you don't need the out value which level5 generally does for their out XQ instructions
   "13407": "play_anim", // params: (hash/string: Actor, string: animName, int: unk, float: duration?)
   "13410": "set_enable",
   "13522": "set_camera_rot_hv", // params: (float: h, float: v)
+  "13600": "get_map_name2",
   "13608": "reserve_event", // params: (string/hash: event, int: unk1, optional string: EventType, optional int: unk3 )
   "13609": "reserve_jump_map", //params: map name, startingPositionX, startingPositionY, startingPositionZ
+  "13610": "get_map_name3",
+  "13611": "get_map_name4",
   "13612": "load_battle_ev", //params: battle event id, battle map
+  "13613": "get_map_name5",
   "13614": "show_map_capsule", // params: (string/hash: MapID) plays the crank-a-kai scene on the specified map e.g. Oni Crank-a-kai is "e200g001"
+  "13615": "get_map_name6",
+  "13616": "get_map_name7",
+  "13621": "is_rpg_world_build5",
   "13623": "is_event_not_over", // no params; checks if the currently executing event is over or not - returns 1 if executing else if no event is playing 0
+  "13624": "set_map_jump",
+  "13625": "npc_set_enable_step2",
+  "13626": "npc_set_enable_step3",
+  "13627": "npc_set_enable_step4",
+  "13628": "npc_set_enable_step5",
   "13630": "run_menu_rpg", // params: (int: MenuCode, ...optional any: menuParams)
+  "13633": "npc_set_enable_step6",
   "13634": "get_entity_pos", // params: (unk: entity, variable: outX, variable: outY, variable: outZ, variable: outRot (radians))
+  "13636": "npc_set_enable_step7",
   "13637": "is_menu_run_not_over", // no params;
   "13638": "set_save_run_mode", // params: (int: SaveRunMode) - 1 when in SaveRun, not set for SaveRunEx or other menus, 2 for SaveRun2, 3 for SaveRun3 else 0
+  "13639": "interrupt_seq_by_crc",
+  "13640": "interrupt_seq_by_crc2",
+  "13650": "get_chara_name_for_base_id",
+  "13651": "get_chara_base_info2",
+  "13652": "get_chara_base_info3",
+  "13654": "get_chara_base_info4",
+  "13655": "get_chara_base_info5",
+  "13656": "get_chara_base_info6",
+  "13657": "get_chara_base_info7",
+  "13658": "get_chara_base_info8",
   "13659": "get_entity_height", // params: (string/hash: EntityHandle) returns float height
+  "13662": "get_chara_param_info4",
+  "13663": "get_chara_param_info5",
   "13666": "get_dist_scale", // params: (string/hash: EntityHandle) returns float scale
+  // context clues
   "13668": "set_bike_state",
+  "13669": "get_chara_base_yokai_info2",
+  "13670": "get_chara_base_yokai_info3",
+  "13672": "object_3d_get_scale_all",
+  "13673": "get_chara_param_info6",
+  "13680": "get_item_creature_info2",
+  "13681": "get_item_creature_info3",
+  "13682": "get_item_creature_info4",
+  "13690": "play_seq_by_crc2",
+  "13710": "play_seq_by_crc3",
+  "13713": "search_text_info2",
+  "13714": "search_text_info3",
   "13730": "keyword_substitute",
+  "13731": "search_text_info4",
   "13732": "get_system_text", // params: (TextID) returns the system text found at data\res\text\system_text_<locale>.cfg.bin associated with that ID
   "13733": "string_get_by_texttype", // params: (string: CfgBinName, hash: TextID) i.e("winposeshopmenu_text", $local2) opens data\res\text\menuwinposeshopmenu_text_engb.cfg.bin and returns the string with TextID $local2
+  //Added Feb. 20th. (Official Names) Source: YW1 Mobile binary
   "13734": "string_get_by_texttype_idx",
   "13735": "build_res_text",
   "13736": "delete_res_text",
   "13750": "delete_res_text2",
   "13752": "show_special_modal", // params: (int: modal, int: unk, int: param) i.e. 17, 0, 5 shows UI congratulating the player for ranking up to rank S
+  "13753": "search_text_info5",
   "13760": "get_linked_system_text", // params: (hash/string: TextID, int: Number) set Number to 0 unless you need it - similar behaviour to get_system_text()
   "13792": "set_keyword", // params: (unk: unk, int: unk2, string: variableName, unk: unk4)
   "13801": "get_npc_text",
+  "13802": "play_seq_by_crc4",
+  "13803": "play_seq_by_crc5",
+  "13809": "get_flag_info6",
+  "13810": "get_map_name8",
+  "13811": "get_map_name9",
+  "13812": "get_oneplace_watch_point",
   "13900": "set_watch_rank", // params: (int: rank) 0 = E, 1 = D, 2 = C, 3 = B, 4 = A, 5 = S
+  // update 18th December 2025
   "13901": "get_watch_rank", // no params; 0 = E, 1 = D, 2 = C, 3 = B, 4 = A, 5 = S
   "13902": "finalize_state_change", // params: (int: isFinalise) after completing a quest run sub13902(1) - also used for QRs
+  // update 8th December 2025
   "13903": "set_quest_phase", // params: (int: QuestID, int: QuestPhase) sets the QuestPhase of a Quest to the specified value; note it's up to each quest to decide what a specific questphase means; with the exception of phase of 255 which, for any quest, means that quest is complete
   "13904": "get_quest_type", // params: (string/hash: QuestID) returns the QuestType; in YW2: 3 = Favor, 2 = Quest, 1 = Story Chapter
   "13905": "get_quest_title_id", // params: (hash/string: QuestID)
@@ -216,36 +784,55 @@
   "13980": "get_gate_mode", // no params; official name, returns the gate mode as an int 0 = Battle Room, 1 = Speed Room, 2 = Expert Room, 3 = ???, 4 = Bizzare Room
   "14000": "set_global_bit_flag", //(flagID,value; must be 0 or 1)
   "14001": "get_global_bit_flag",
+  "14002": "set_scale",
   "14003": "set_temp_bit_flag", // params: (int: FlagID, int: value; must be between 0-1)
   "14004": "get_temp_bit_flag", // params: FlagID; returns a value between 0-1 corresponding to the value of said TempBitFlag (FLAG_INFO_3)
   "14005": "set_temp_byte_flag", // params: (int: FlagID, int: value; must be between 0-255)
   "14006": "get_temp_byte_flag", // params: FlagID; returns a value between 0-255 corresponding to the value of said TempByteFlag (FLAG_INFO_4)
+  // update 22th November 2025 (22/11/2025); official terms used for game-specific subs i.e. GlobalBitFlag is the official name confirmed by CExpression funcs
   "14011": "set_global_byte_flag", // params: (int: FlagID, int: value; must be between 0-255)
   "14012": "get_global_byte_flag", // params: FlagID; returns a value between 0-255 corresponding to the value of said GlobalByteFlag (FLAG_INFO_1)
+  "14015": "ev_obj_restore",
   "14016": "set_trophy_flag", // params: (int: TrophyData, string/hash: TrophyID, int: value) TrophyData 1 = TrophyGetFlag e.g. to complete Trophy 0x6BE22B04 run sub14016(1, 0x6BE22B04h, 1);
+  "14017": "set_facial_motion",
+  "14018": "set_talk_mode",
+  "14019": "set_map_shadow",
   "14040": "set_env_time", // set_daytime -> set_env_time to match official name
   "14041": "get_env_time", // params: (int: timeMode) 0 = hour, 1 = minute, 2 = second, 3 = type, 4 = raw?
   "14044": "get_weather_now", // no params; official name
   "14051": "reserve_jump_map2", //params: map name, startingPositionX, startingPositionY, startingPositionZ
+  "14060": "get_map_name10",
+  "14061": "get_map_name11",
+  "14062": "get_map_name12",
+  "14064": "get_flag_info7",
+  "14065": "get_flag_info8",
   "14095": "repop_encount_enemy", // no params; Alternatively RepopEncountEnemy() from prog common can be used.
+  "14103": "play_seq_by_crc6",
+  "14124": "setup_update_npc_cond2",
+  "14125": "setup_update_npc_cond3",
+  "14126": "delete_search_point_effect",
   "14130": "get_trophies", // params: (opt int: TrophyRarity; 0 = Bronze, 1 = Silver, 2 = Gold) returns the amount of trophies
   "14131": "get_obtained_trophies", // params: (opt int: TrophyRarity; 0 = Bronze, 1 = Silver, 2 = Gold) returns the amount of obtained trophies
+  // update: 29th November 2025
   "14132": "get_trophy_property", // params: (int: trophyIndex, int: property) property 0 returns the TrophyID, property 1 gets the TextID, property 2 gets icon index/rarity so 0 for bronze, 1 for silver and 2 for gold, and property 3 checks if you've unlocked the hint
   "14150": "get_settings_data", // params: (int: setting) in yw2, setting 0 = Wallpaper, 1 = Music, 2 = SFX, 3 = Show Clock, 4 = Objective Appearence 5 = Marker Appearence
   "14151": "set_settings_data", // params: (int: setting, int: value) in yw2, setting 0 = Wallpaper, 1 = Music, 2 = SFX, 3 = Show Clock, 4 = Objective Appearence 5 = Marker Appearence
   "14303": "start_white_fade_out", // params: (int: layer?, float: duration, int: isWait)
   "14304": "start_white_fade_in", // params: (int: layer?, float: duration, int: isWait)
   "14305": "is_fade_not_over", // params: (int: layer?)
+  "14400": "object_2d_img_prim3",
   "14510": "create_boke_filter", // params: (hash/string: targetElement, float: intensity)
   "14511": "create_sepia_filter", // params: (hash/string: targetElement, float: intensity)
   "14512": "create_monochrome_filter", // params: (hash/string: targetElement, float: intensity)
   "14530": "delete_filter", // params: (hash/string: targetElement, float: unkNum)
   "14540": "set_filter_fade", // params: (hash/string: targetElement, float: intensity)12
   "14800": "play_music", // param: (string: musicName)
+  // update 27th April 2026
   "14801": "play_music5", // params: (string/int: musName/trackNumber)
   "14802": "play_music2", // params: (musName)
   "14803": "play_music3", // params: (musName) - note: maybe rename to play_music_stream?
   "14804": "play_music4", // params: (string/int: musName/trackNumber) - seems to be mainly for sfx
+  // update 20th December 2025
   "14805": "is_music_playing", // params: (string: musicName)
   "14806": "smooth_end_music", // params: (string: musicName, optional float: fadeTime, optional int: stepCount)
   "14807": "is_music_fade_progress", // params: (int: MusicHandle) returns 1 if the music hasn't finished fading else 0
@@ -267,53 +854,154 @@
   "15127": "set_money", // params; (int: Money) official name is SetMoney - sets the players current money in yen, e.g. $/£/1.23 = 123¥/₩
   "15128": "get_gym_points", // no params; gets the player's current GP
   "15129": "set_gym_points", // params: (int: GP) sets the player's current GP to the specified value
+  "15135": "search_item_info2",
+  // update also 22th November 2025
   "15138": "get_item_property", // params: ItemID (can be hashed string or hashed int), ItemProperty (int from 0-15; 9 calls GetItemStockNum aka it gets the amount the player has of that item and 10 calls GetItemEquipNum)
+  "15139": "search_item_info3",
+  "15141": "get_flag_info9",
+  "15142": "get_bg_process_state5",
+  "15143": "get_bg_process_state6",
   "15145": "is_not_obtain_item", // returns 1 if you have the max capacity of that item, params: (ItemID; can be a hashed string or hashed int)
   "15150": "get_player_type", // no params; returns 2 if female (Katie/Hailey) otherwise the player is Male (Nate)
   "15151": "get_player_name", // no params; returns the player name (string)
   "15153": "get_party_chara_by_slot", // params: (int: slot) returns the BaseID of the character at the specified slot: 0 = Top-Left, 1 = Top-Middle, 2 = Top-Right, 3 = Bottom-Right, 4 = Bottom-Middle, 5 = Bottom-Left
+  // update 3rd Februrary 2026
   "15154": "get_chara_property_by_party_idx", // params: (int: Property, int: PartySlot) - propertyy undefined returns the handle, property 4 returns HP Rate (0f - 1f), 3 returns the actual HP, 5 is the same as property 4 but for the Soul Guage / params: (hash/string: BaseID) checks if the player has atleast one medal of that Yo-kai
   "15160": "get_yokai_property", // params: (int: property, ParamID) gets a property of said yokai's species (this obtains inter-yokai properties like the Yo-kai's attribute or ID, but not per-yokai stats like level and XP); 26 gets the Yo-kai's BaseID and 25 gets the Yo-kai's name linked to the BaseID, in yw1 propeties 0-27 but properties up to 30 are known to exist in yw2
+  "15161": "get_battle_command_info2",
+  "15163": "get_chara_param_info7",
+  "15164": "get_item_equip_info2",
+  "15165": "get_chara_base_yokai_info4",
+  "15166": "get_item_equip_info3",
+  "15167": "get_chara_param_info8",
+  "15168": "get_chara_param_info9",
+  "15169": "get_chara_param_info10",
   "15170": "create_tbox_ext",
   "15171": "set_play_data_tbox",
   "15172": "get_tbox_item_info",
+  "15200": "get_chara_param_info11",
+  "15201": "get_flag_info10",
+  "15203": "load_event_camera",
+  "15204": "get_event_camera_data",
+  "15220": "get_flag_info11",
   "15226": "get_local_link_id", // no params; returns a CRC-32 ID that seems to be console specific i.e. maybe hash of LocalFriendCodeSeed - idk too lazy to check ;p
+  "15240": "get_flag_info12",
   "15260": "get_qr_result",
+  // update 15th April 2026
   "15270": "get_player_metadata", // params: (int: Metadata) 5 = total play time in seconds
   "15298": "generic_reserve_handle", // no params;
+  // update 4th Februrary 2026
   "15300": "set_yokai_level", // params: (hash: Yo-kai Handle, int: level)
   "15310": "heal_party", //no params
+  "15320": "get_item_equip_info4",
   "15340": "get_party_num", // no params; returns the amount of Yo-kai the player can befriend without taking into account 0x0646F45E - use GetPartyMemberMax from prog menu instead
   "15350": "get_official_party_handle",
   "15351": "set_official_party_handle",
   "15377": "is_volatile_party", // no params; official name
   "15378": "get_volatile_party_handle",
+  "15400": "on_battle_event_received",
+  "15401": "get_chara_param_info12",
   "15402": "get_entity_hp", // params: (int: PartySlot, int: PartIndex)
+  "15409": "get_battle_view_mode_data",
   "15411": "get_object_by_party_idx", // params: (int: PartySlot) returns the object
+  "15415": "get_noun_info",
+  "15418": "get_battle_command_info3",
+  "15419": "get_battle_command_info4",
   "15423": "run_command_chara_by_id", // params: (int: PartySlot, int: PartIndex?, hash/string: BtlCommandID)
+  "15424": "get_battle_command_info5",
+  "15425": "get_chara_param_info13",
   "15461": "get_view_state",
   "15500": "is_party_member_down",
+  "15503": "get_battle_command_info6",
+  "15510": "unset_abnormal_status2",
+  "15532": "search_item_info4",
+  "15533": "get_chara_param_info14",
+  "15535": "get_chara_param_info15",
+  "15541": "get_chara_param_info16",
+  "15550": "get_chara_param_info17",
+  "15562": "get_chara_param_info18",
+  "15581": "get_chara_param_info19",
+  "15583": "get_chara_param_info20",
   "15599": "get_watch_type",
   "15602": "play_cmnd",
+  "15606": "create_bullet_effect",
+  "15607": "get_chara_bone",
+  "15608": "effect_play4",
+  "15609": "effect_stop2",
+  // update: 25th November 2025
   "15610": "load_emodel",
   "15611": "delete_emodel", // params: (string/hash: vfx)
   "15612": "is_emodel_loading", // no params; returns 1 if the vfx is still being loaded else 0
+  "15613": "effect_stop3",
+  "15615": "create_sp_gauge_drain_effect",
+  "15616": "create_drain_effect",
+  "15617": "effect_stop4",
+  "15618": "create_drain_effect_all",
+  "15619": "create_drain_effect_all2",
   "15620": "drain_effect_all",
+  "15624": "setup_object_3d_parent",
+  "15700": "setup_object_3d_parent2",
+  "15701": "reset_object_3d_parent",
+  "15705": "unset_abnormal_status3",
+  "15708": "set_abnormal_status",
+  "15712": "set_chara_mtr_motion",
+  "15715": "unset_abnormal_status4",
+  "15716": "unset_abnormal_status5",
+  "15723": "unset_abnormal_status6",
+  "15725": "setup_chara_collision",
+  "15731": "unset_abnormal_status7",
+  "15800": "add_stage_effect2",
+  "15801": "add_stage_effect3",
+  "15802": "add_stage_effect4",
+  "15803": "add_stage_effect5",
+  "15804": "add_stage_effect6",
+  "15805": "add_stage_effect7",
+  "15810": "set_chara_zoom_effect2",
+  "15811": "set_chara_zoom_effect3",
+  "15812": "set_chara_zoom_effect4",
+  "15813": "set_chara_zoom_effect5",
+  "15814": "set_chara_zoom_effect6",
+  "15816": "add_stage_effect8",
+  "15817": "add_stage_effect9",
+  "15818": "add_stage_effect10",
+  "15819": "add_stage_effect11",
+  "15821": "add_stage_effect12",
   "15912": "minigame_get_item", // params: (hash: outItemID, int: outQuantity)
   "15978": "get_battle_points", // no params; gets the player's BP/KP used online
   "15979": "set_battle_points", // params: (int: BP/KP) sets the player's BP/KP used online
+  "16022": "npc_delete",
+  "16023": "npc_delete_event_app",
+  "16026": "set_ev_frame_stop",
+  "16027": "get_ev_frame_stop",
+  "16029": "start_first_cut",
+  "16031": "setup_visual_event",
+  "16032": "vis_ev_voice_load",
+  "16033": "vis_ev_voice_get_snd_hdl",
+  "16034": "vis_ev_voice_reset_info",
+  "16035": "setup_seamless_event",
+  "16036": "vis_ev_voice_play_start",
   "16385": "get_hs_equip_item_desc_text",
   "16500": "create_telop_element", // params: (string/hash: telopResourceName, int: screen, int: XPos, int: YPos)
+  "16501": "create_telop_element2",
+  "16502": "create_camera",
   "16503": "create_telop_element_handle", // returns element handle params: (string/hash: telopResourceName, int: screen, int: XPos, int: YPos, int: unk) e.g. $object0 = sub16503("map_jump_curtain_effect", 0, 200, 4, 1010); 	$local1 = sub5800($object0, 0xD1B8BEF4h);
+  "16504": "create_telop_element3",
   "16510": "load_image_by_filepath", // params: (hash/string: elementName, string: filePath) e.g. 	$local1 = sub16510($local2, "data/menu/img/<LG>/link_image00");
   "16511": "load_telop_by_filepath", // params: (string/hash: telopResourceName, string: filePath) e.g. sub16511("evcaption", "data/menu/ev_caption/telop_tsutinoko");
+  "16512": "load_chara_by_filepath",
   "16513": "load_telop_by_handle", // params: (string: telopRresourceName, unk: handle, int: unk) e.g. $local1 = sub16513("res_img_pierrot_curtain", $object0, 1010);
+  "16514": "load_anm_by_handle",
+  "16515": "load_chara_by_handle",
   "16526": "load_anm_by_filepath",
+  // update 9th December 2025
   "16527": "load_xi2", // params: (string: object2D, string: FilePath)
   "16532": "get_game_locale", // params: (int: showExtended) if showExtended is falsy or undefined, it gets the current locale the full list is: jp (Japanese), en (English), fr (French), de (German), it (Italian), es (Spanish), zh (Chinese), ko (Korean), nl (Dutch), pt (Portugese), ru (Russian), tw (Taiwanese) but if it's 1 (truthy) it shows the lg variant too i.e. frca for French (Canada) or esus for Spanish (US) etc
+  "16550": "get_bg_process_state7",
   "17000": "set_text_format", // params: (hash/string: element, int: unkFlags, optional string: font, optional string/int: style?)
   "18000": "get_stamina", // params: (variable: outStamina, opt variable: outState, opt variable: outDelta) sets outStamina to a float representing the stamina normalised to the 0f-1f range
+  "18004": "inc_page_cnt",
   "19000": "is_debug", // no params; returns 1 on developer builds
+  "19091": "get_flag_info13",
   "20012": "set_ev_frame_stop",
   "20051": "proc_start",
   "21002": "create_chara_by_filepath",
@@ -362,5 +1050,19 @@
   "26051": "setup_seamless_event", // no params;
   "26100": "npc_chara_delete_all",
   "26101": "npc_disable_event_app",
-  // 268, 51, 41
-  }
+  "27003": "set_light",
+  "27005": "set_light_enable2",
+  "27006": "set_chara_light",
+  "28000": "chr_reg_move_mngr",
+  "28001": "chr_del_move_mngr",
+  "28002": "chr_pos_val_trg",
+  "28003": "chr_turn_trg",
+  "28004": "chr_turn_normal_talk",
+  "28005": "chr_turn_auto_trg",
+  "28006": "chr_pos_val_is_moving",
+  "28007": "chr_warp_set",
+  "28008": "chr_path_reset",
+  "28009": "chr_path_add",
+  "28010": "chr_path_setup",
+  "28011": "chr_move_pos_val_trg",
+}
