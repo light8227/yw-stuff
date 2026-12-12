@@ -299,7 +299,7 @@
   "5281": "object_2d_set_pos_shake",
   "5282": "object_2d_shake_pos",
   "5283": "object_2d_shake_pos_single",
-  "5284": "object_2d_is_active2",
+  "5284": "object_2d_pos_shake_is_moving", // params: (hash/string: object2D); returns 1 while the position shake is still animating - in 1s this is just lfwCObj2D::PosShk_IsMoving inlined
   "5300": "object_2d_res_delete",
   "5301": "object_2d_search_res",
   "5302": "object_2d_nearest_res",
@@ -488,19 +488,21 @@
   "6249": "object_3d_move_pos_ofs2",
   "6250": "object_3d_pos_is_moving2",
   "6251": "object_3d_get_pos_all",
-  "6252": "object_3d_opacity_is_moving",
-  "6260": "object_3d_attr_opacity_is_moving",
-  "6261": "object_3d_move_attr_opacity",
-  "6262": "object_3d_set_attr_opacity",
+  "6252": "object_3d_get_pos_world", // resolves the obj3D by name/handle, computes parent-multiplied world matrix w/ lfwCObj3D::__Pst_MulParent + CalcMatrix then writes its translation to three out vars; optional trailing (inX,inY,inZ) vector is transformed by that world matrix, default (0,0,0) = the object's world position; therefore params: (hash/string/int: object3D, outX, outY, outZ, opt float: inX, inY, inZ) pretty cool
+  "6260": "object_3d_attr_opacity_is_moving_old", // appears to be legacy? calls lfwCEnv::Obj3D_IsMovingALP(screen, attr); nearly identical to 6320 (Obj3D_AttrAlphaIsMoving) but this variant also skips objects with the +0x158 flag bit set (haven't checked what that means). params: (int: screen, int: attr)
+  "6261": "object_3d_move_attr_opacity_old", // appears to be legacy? calls lfwCEnv::Obj3D_MoveALP(screen, attr, target, rate, LXP_MOVE); 6323 is the newer AttrAlphaMove variant - the variant takes an extra bool; regardless params: (int: screen, int: attr, float: targetAlpha, float: rate, int: moveType)
+  "6262": "object_3d_set_attr_opacity_old", // appears to be legacy? identical to 6322, params: (int: screen, int: attr, float: alpha)
+  "6270": "object_3d_set_pos_shake", // params: (hash/string: object3D, float: ampX, float: ampY, float: ampZ) - inlined lfwCObj3D::PosShk_Set(Vector3): resolves the obj3D by name, flushes pending pos-shake interpolation (vcall on the 0x460 mover), then writes the shake amplitude triple to 0x47c/0x480/0x484 with targets at 0x488/0x48c/0x490 and the refresh flag at 0x46b; the 3D mirror of 5281
+  "6271": "object_3d_get_pos_shake", // params: (hash/string: object3D, outX, outY, outZ) - inlined lfwCObj3D::PosShk_Get: flushes the pos-shake mover (0x460/0x46a) then writes the current shake amplitude triple (0x47c/0x480/0x484) to the three out vars; no 2D equivalent
   "6272": "object_3d_shake_pos",
   "6273": "object_3d_shake_pos_single",
-  "6274": "object_3d_is_active2",
+  "6274": "object_3d_pos_shake_is_moving", // inlined lfwCObj3D::PosShk_IsMoving; params: (hash/string: object3D); returns 1 while the position shake is still animating
   "6310": "object_3d_delete_attr",
   "6311": "object_3d_search_attr",
   "6312": "object_3d_nearest_attr",
-  "6320": "object_3d_attr_opacity_is_moving",
-  "6322": "object_3d_set_attr_opacity",
-  "6323": "object_3d_move_attr_opacity",
+  "6320": "object_3d_attr_opacity_is_moving", // 3D ver of 5320: params: (int: screen, int: attr)
+  "6322": "object_3d_set_attr_opacity", // 3D ver of 5322: params: (int: screen, int: attr, float: alpha)
+  "6323": "object_3d_move_attr_opacity", // 3D ver of 5323: params: (int: screen, int: attr, float: targetAlpha, float: rate, int: moveType, opt bool: lock)
   "6325": "object_3d_set_attr_active",
   "6326": "object_3d_set_attr_enable_ctrl",
   "6327": "object_3d_set_attr_enable_step",
@@ -740,7 +742,7 @@
   "13668": "set_bike_state",
   "13669": "get_chara_base_yokai_info2",
   "13670": "get_chara_base_yokai_info3",
-  "13672": "object_3d_get_scale_all",
+  "13672": "get_chara_height", // params: (hash/string/int: object3D) returns float - requires the object to be a character (aka DrwRes type == 0xd @ 0x173); reads param 0x5b52289 w/ lxpCResModel::SearchCmnParam * lfwCObj3D::Scl_GetAll().Y; the same thing is stored per-entity at chara setup (RPGWorld @ 0x698) then read by 13659 aka get_entity_height - this however is the live & object-side ver TODO: explain this better
   "13673": "get_chara_param_info6",
   "13680": "get_item_creature_info2",
   "13681": "get_item_creature_info3",
