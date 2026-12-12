@@ -92,12 +92,12 @@
   // TODO: figure out in more detail what this actually does before adding "2209": "state_stack_check", // no params
   "2210": "play_seq_by_crc",
   "2211": "spawn_coroutine", // params: (string/hash: Function)
-  "2212": "get_seq_var_by_index", // resolves as a var w/ lxpCVarSeq::__SetAsDirect; params: (int: index)
+  "2212": "get_seq_var_by_idx", // resolves as a var w/ lxpCVarSeq::__SetAsDirect; params: (int: index)
   "2213": "is_seq_playing", // no params
   "2214": "get_seq_entry_name", // params: (int: id)
   "2220": "set_coroutine", // params: (string/hash: function)
   "2221": "set_coroutine_ex", // params: (string/hash: function, ...any: ...params)
-  "2222": "get_coroutine_var_by_index", // same as sub2212 but for the coroutine side; params: (int: index)
+  "2222": "get_coroutine_var_by_idx", // same as sub2212 but for the coroutine side; params: (int: index)
   "2223": "is_coroutine_set", // no params;
   "2224": "get_coroutine_entry_name", // same as sub2214 but for the coroutine side; finds the entry by id and returns its name string; params: (int: id)
   "2300": "async_queue_check_all", // ORs state of env queue pairs (list ptr + halfword count) & increase debug-global frame counter if debug enabled); no params
@@ -333,16 +333,16 @@
   "4171": "ctrl_camera_set_roll", // uses lxpCCameraControl::SetRoll; params: (int: layer, numeric: roll)
   "4180": "ctrl_get_camera_far_clip", // params: (int: layer, out: farClip)
   "4181": "ctrl_camera_far_clip", // params: (int: layer? set to 0, float: distance)
-  "4200": "ctrl_camera_set_depth_level_3D", // set ver of 4202 (ctrl_camera_depth_level_3D; MoveDptLvl); params: (int: layer, numeric: depthLevel)
-  "4201": "ctrl_get_camera_depth_level_3D", // reads the 3D depth-level block at +0x3c0 (current +0x3dc); params: (int: layer, out: depthLevel)
-  "4202": "ctrl_camera_depth_level_3D", // params: (0, float: time?, float: depthLevel?, numeric: unk3)
-  "4203": "ctrl_camera_depth_level_3D_add", // additive ver of 4202
-  "4204": "is_camera_depth_level_moving_3D", // uses IsMoveDptLvl w/ type 1 (3D); params: (int: layer)
-  "4205": "ctrl_camera_set_depth_level_rate_3D", // uses SetDptLvlRate w/ type 1 (3D); params: (int: layer, numeric: rate)
-  "4206": "ctrl_get_camera_depth_level_rate_3D", // params: (int: layer, out: rate)
-  "4207": "ctrl_camera_depth_level_rate_3D",
-  "4208": "ctrl_camera_depth_level_rate_3D_add", // additive ver of 4207
-  "4209": "is_camera_depth_level_rate_moving_3D", // uses IsMoveDptLvlRate w/ type 1 (3D); params: (int: layer)
+  "4200": "ctrl_camera_set_depth_level_3d", // set ver of 4202 (ctrl_camera_depth_level_3D; MoveDptLvl); params: (int: layer, numeric: depthLevel)
+  "4201": "ctrl_get_camera_depth_level_3d", // reads the 3D depth-level block at +0x3c0 (current +0x3dc); params: (int: layer, out: depthLevel)
+  "4202": "ctrl_camera_depth_level_3d", // params: (0, float: time?, float: depthLevel?, numeric: unk3)
+  "4203": "ctrl_camera_depth_level_3d_add", // additive ver of 4202
+  "4204": "is_camera_depth_level_moving_3d", // uses IsMoveDptLvl w/ type 1 (3D); params: (int: layer)
+  "4205": "ctrl_camera_set_depth_level_rate_3d", // uses SetDptLvlRate w/ type 1 (3D); params: (int: layer, numeric: rate)
+  "4206": "ctrl_get_camera_depth_level_rate_3d", // params: (int: layer, out: rate)
+  "4207": "ctrl_camera_depth_level_rate_3d",
+  "4208": "ctrl_camera_depth_level_rate_3d_add", // additive ver of 4207
+  "4209": "is_camera_depth_level_rate_moving_3d", // uses IsMoveDptLvlRate w/ type 1 (3D); params: (int: layer)
   "4210": "ctrl_camera_set_depth_range_2D", // uses SetDptRng with type 0 (2D); params: (int: layer, numeric: depthRange)
   "4211": "ctrl_get_camera_depth_range_2D", // params: (int: layer, out: depthRange)
   "4212": "ctrl_camera_depth_range_2D",
@@ -353,16 +353,16 @@
   "4217": "ctrl_camera_depth_range_rate_2D", // uses MoveDptRngRate w/ type 0 (2D); params: (int: layer, numeric: rate, numeric: duration, int: mode)
   "4218": "ctrl_camera_depth_range_rate_2D_add", // additive ver of 4217
   "4219": "is_camera_depth_range_rate_moving_2D", // uses IsMoveDptRngRate w/ type 0 (2D); params: (int: layer)
-  "4220": "ctrl_camera_set_depth_range_3D", // set ver of 4222 (ctrl_camera_depth_range_3D; MoveDptRng); params: (int: layer, numeric: depthRange)
-  "4221": "ctrl_get_camera_depth_range_3D", // params: (int: layer, out: depthRange)
-  "4222": "ctrl_camera_depth_range_3D",
-  "4223": "ctrl_camera_depth_range_3D_add", // additive ver of 4222
-  "4224": "is_camera_depth_range_moving_3D", // uses IsMoveDptRng w/ type 1 (3D); params: (int: layer)
-  "4225": "ctrl_camera_set_depth_range_rate_3D", // uses SetDptRngRate w/ type 1 (3D); params: (int: layer, numeric: rate)
-  "4226": "ctrl_get_camera_depth_range_rate_3D", // params: (int: layer, out: rate)
-  "4227": "ctrl_camera_depth_range_rate_3D",
-  "4228": "ctrl_camera_depth_range_rate_3D_add", // additive ver of 4227
-  "4229": "is_camera_depth_range_rate_moving_3D", // uses IsMoveDptRngRate w/ type 1 (3D); params: (int: layer)
+  "4220": "ctrl_camera_set_depth_range_3d", // set ver of 4222 (ctrl_camera_depth_range_3D; MoveDptRng); params: (int: layer, numeric: depthRange)
+  "4221": "ctrl_get_camera_depth_range_3d", // params: (int: layer, out: depthRange)
+  "4222": "ctrl_camera_depth_range_3d",
+  "4223": "ctrl_camera_depth_range_3d_add", // additive ver of 4222
+  "4224": "is_camera_depth_range_moving_3d", // uses IsMoveDptRng w/ type 1 (3D); params: (int: layer)
+  "4225": "ctrl_camera_set_depth_range_rate_3d", // uses SetDptRngRate w/ type 1 (3D); params: (int: layer, numeric: rate)
+  "4226": "ctrl_get_camera_depth_range_rate_3d", // params: (int: layer, out: rate)
+  "4227": "ctrl_camera_depth_range_rate_3d",
+  "4228": "ctrl_camera_depth_range_rate_3d_add", // additive ver of 4227
+  "4229": "is_camera_depth_range_rate_moving_3d", // uses IsMoveDptRngRate w/ type 1 (3D); params: (int: layer)
   "4230": "ctrl_camera_set_depth_level_2D", // uses SetDptLvl w/ type 0 (2D); params: (int: layer, numeric: depthLevel)
   "4231": "ctrl_get_camera_depth_level_2D", //  params: (int: layer, out: depthLevel)
   "4232": "ctrl_camera_depth_level_2D", // uses MoveDptLvl w/ type 0 (2D); params: (int: layer, numeric: depthLevel, numeric: duration, int: mode)
@@ -407,7 +407,7 @@
   "5034": "object_2d_set_pen_callback_ch3",
   "5040": "object_2d_has_seq", // returns 1 if a script sequence (lxpCSequence_Obj @ [obj+0x210]) is attached; attached by 5041/5042 (PlayByCRC), cleared by __lfwCObject::__Seq_Step @ sequence end; params: (hash/string: obj2D)
   "5041": "object_2d_play_ev_callback",
-  "5042": "object_2d_play_seq_by_index",
+  "5042": "object_2d_play_seq_by_idx",
   "5043": "object_2d_bind_ev_callback", // params: (element, callback)
   "5044": "object_2d_interrupt_seq",
   "5045": "object_2d_get_property", // params: (string/hash: object2D, int: property)
@@ -635,7 +635,7 @@
   "6034": "object_3d_set_pen_callback_ch3",
   "6040": "object_3d_has_seq", // returns 1 if a script sequence is attached; 3D ver of 5040; params: (hash/string: object3D)
   "6041": "object_3d_play_ev_callback",
-  "6042": "object_3d_play_seq_by_index",
+  "6042": "object_3d_play_seq_by_idx",
   "6043": "object_3d_bind_ev_callback",
   "6044": "object_3d_interrupt_seq",
   "6045": "object_3d_get_property",
