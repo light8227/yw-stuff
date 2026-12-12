@@ -29,8 +29,14 @@
   "623": "math_atan2", // return 0 (Gets the arctangent of two values (y and x) considering the correct quadrant and sets to another variable)
   "630": "math_powf", // return 0 (Raises a base value to the power of an exponent and sets to another variable. Allows fractional bases and exponents)
   "631": "math_exp", // return 0 (Gets e (Euler’s number) raised to the power of a value and sets to another variable)
-  "1101": "ctrl_btn_pressed", // same params as other variant
+  "1100": "ctrl_btn_not_pressed",  // params: (int: key)
+  "1101": "ctrl_btn_pressed", // (int: key)
+  "1102": "ctrl_btn_released",  // (int: key); as per the name it returns 1 on the exact frame the key is released
   "1103": "ctrl_btn_held", // param: (int: key)
+  "1104": "ctrl_btn_repeat",  // fires periodically while the key stays held, like CPad::CheckDownR; params: (int: key)
+  "1110": "pad_response_assign", // calls lfwCInputManager::PadResponse_Assign(LXP_INF_MEM, seq, varseq, id): registers a pad-response entry (script callback on pad state) into the response array (up to 50);
+  "1112": "pad_response_delete", // calls lfwCInputManager::PadResponse_Delete(id); params: (int: responseId)
+  "1114": "pad_response_set_enable",  // inlined lfwCInputManager::PadResponse_SetActive; params: (int: responseId, bool: enable)
   "1130": "get_analog_x", // no params
   "1131": "get_analog_y", // no params
   "1201": "ctrl_pen_is_on_main", // official name, formerly named "is_touchscreen_pressed", // no params
@@ -77,6 +83,7 @@
   "3307": "sky_is_exist", // params: (string: skyName) checks if the specified sky has been loaded
   "3308": "sky_is_enable",
   "3309": "sky_is_enable_all",
+  "3310": "setup_sky", // inlined lfwCEnv::ResSky_Setup(screen, sky*): resolves sky by name & stores it as the active sky of screen slot 0-6; aka the engine ver of 3302 (load_sky)'s activation step
   "3311": "get_active_sky_name",
   "3320": "delete_light_all",
   "3321": "delete_light",
@@ -183,20 +190,30 @@
   "4000": "delete_camera_all",
   "4001": "delete_camera", // params: (string/hash: cameraName)
   "4002": "register_camera", // params: (string: cameraName, int: mode) type 0 = Locked (Normal), 1 = Unlocked (Preview?), 2 = Unk, 3 = Unk, 4 = Unk, 5+ = Unk
+  "4009": "camera_is_exist_by_name", // returns 1 only if ALL camera names resolve (4021 camera_is_exist is the by-layer ver of this); params: (...hash/string: cameraName)
   "4010": "assign_camera_layer", // params: (int: layer, string: cameraName) layer 0 is the default used for normal overworld  & menu rendering = camera layer 1 is higher and can be used to override it and so on.
   "4011": "get_camera_by_layer", // params: (int: layer)
   "4021": "camera_is_exist", // params: (int: layer) returns 1 if a camera exists at the specified layer else 0
+  "4102": "ctrl_camera_set_pos",  // params: (int: layer 0-6, numeric: X, numeric: Y, numeric: Z)
   "4103": "ctrl_camera_pos_interp", // params: (int: layer, numeric: XPos, numeric: YPos, numeric: ZPos, numeric: duration, int: mode)
   "4105": "is_camera_interp_not_over", // params: (int: layer)
-  "4123": "ctrl_camera_ref_interp", // params; (int: layer, numeric: XPos, numeric: YPos, numeric: ZPos, numeric: duration, int: mode)
+  "4107": "ctrl_camera_set_pos_ofs",  //params: (int: layer 0-6, numeric: X, numeric: Y, numeric: Z)
+  "4108": "ctrl_camera_pos_ofs_interp",  // ofs variant of 4103 (ctrl_camera_pos_interp; MovePosVal); params: (int: layer, numeric: X, Y, Z, numeric: duration, int: mode)
+  "4122": "ctrl_camera_set_ref",  // params: (int: layer 0-6, numeric: X, numeric: Y, numeric: Z)
+  "4123": "ctrl_camera_ref_interp", // params: (int: layer, numeric: XPos, numeric: YPos, numeric: ZPos, numeric: duration, int: mode)
+  "4127": "ctrl_camera_set_ref_ofs",  // params: (int: layer 0-6, numeric: X, numeric: Y, numeric: Z)
+  "4128": "ctrl_camera_ref_ofs_interp",  // ofs ver of 4123 (ctrl_camera_ref_interp; MoveRefVal); params: (int: layer, numeric: X, Y, Z, numeric: duration, int: mode)
+  "4142": "ctrl_camera_set_fov",  // set ver of 4143 (ctrl_camera_fov; MoveFovVal); params: (int: layer 0-6, numeric: fov)
   "4143": "ctrl_camera_fov", // params: (0, int: fov (radians), transitionDurationScale, interpolation)
   "4145": "is_camera_tilt_not_over", // params: (int: layer)
   "4148": "ctrl_camera_tilt_interp", // params: (int: layer, float: tiltAngle, float: duration, int: mode)
   "4161": "ctrl_camera_near_clip", // params: (0, float: nearClip)
   "4181": "ctrl_camera_far_clip", // params: (int: layer? set to 0, float: distance)
+  "4200": "ctrl_camera_set_depth_level_3D",  // set ver of 4202 (ctrl_camera_depth_level_3D; MoveDptLvl); params: (int: layer, numeric: depthLevel)
   "4202": "ctrl_camera_depth_level_3D", // params: (0, float: time?, float: depthLevel?, numeric: unk3)
   "4207": "ctrl_camera_depth_level_rate_3D",
   "4212": "ctrl_camera_depth_range_2D",
+  "4220": "ctrl_camera_set_depth_range_3D",  // set ver of 4222 (ctrl_camera_depth_range_3D; MoveDptRng); params: (int: layer, numeric: depthRange)
   "4222": "ctrl_camera_depth_range_3D",
   "4227": "ctrl_camera_depth_range_rate_3D",
   "4302": "ctrl_camera_shake", // params: (0, float: amplitudeX, float: amplitudeY, float: durationScale, int: shakeType)
@@ -214,6 +231,7 @@
   "5002": "create_object_2d", // params: (string: elementName, int: screen, int: XPos, int: YPos, opt int: unk5, opt string: ClickEvent, opt string: ClickTextureA, opt string: ClickTextureB); screen of 0 = top, 1 = bottom
   "5003": "create_object_2d_layer0", // params: (string: elementName, int: screen, int: XPos, int: YPos); difference between this and create_element is currently unclear
   "5005": "object_2d_set_visibility", // finally decided to double check and document it; params: (hash/string: object2D, int: visibility)
+  "5006": "object_2d_set_enable_ctrl",  // inlined v __lfwCObject::SetEnableCtrl; params: (hash/string: object2D, bool: enable)
   "5008": "object_2d_set_visibility_multi", // same params as set_element_visibility; differences are unclear (skips anim?)
   "5009": "object_2d_is_exist", // params: (hash/string: ElementID/ElementName)
   "5010": "object_2d_search_child",
@@ -228,6 +246,7 @@
   "5032": "assign_object_2d_basic_ui_callback", // params: same as assign_advanced_ui_callback but dosent have clickfunction
   "5033": "assign_object_2d_advanced_ui_callback", // params: (hash: UIElementHash aka CRC32 of filename, string: normalfunction, string: touchfunction, string: clickfunction) i.e. assign_advanced_ui_callback($local2, "MenuList_MatrixNormal", "MenuList_MatrixTouch", "Menu_MatrixClick"); // assign_advanced_ui_callback; $local2 is the CRC32 hash of the button object's name
   "5034": "object_2d_set_pen_callback_ch3",
+  "5040": "object_2d_has_seq",  // returns 1 if a script sequence (lxpCSequence_Obj at [obj+0x210]) is attached - attached by 5041/5042 (PlayByCRC), cleared by __lfwCObject::__Seq_Step at sequence end; params: (hash/string: object2D)
   "5041": "object_2d_play_ev_callback",
   "5042": "object_2d_play_seq_by_index",
   "5043": "object_2d_bind_ev_callback", // params: (element, callback)
@@ -240,6 +259,7 @@
   "5061": "object_2d_is_enable_ctrl",
   "5062": "object_2d_is_enable_step",
   "5063": "object_2d_is_enable_draw",
+  "5070": "object_2d_set_active_keep_on_pop",  // params: (hash/string: object2D, bool: keep)
   "5100": "object_2d_opacity_animation_is_occuring", // params: (hash/string: targetElement) returns 1 if an animation is occuring else 0
   "5101": "object_2d_get_opacity",
   "5102": "set_object_2d_opacity", // finally stopped being lazy and confirmed it so I can document it - params: (hash/string: element, float: opacity) 1f = fully opaque and 0f = invisible
@@ -286,6 +306,8 @@
   "5247": "object_2d_set_offset", // params: (string/hash: object2D, int: XDelta, int: YDelta) applies an offset to the element from it's base position by XDelta piexls in the X-axis and YDelta pixels in the Y-axis. Does not stack
   "5248": "set_object_2d_animation_smooth", // params: (int: XOffset, int: YOffset, int: frameDuration, int: easing?) - note: since it's a setter (0, 0, 30, 0) animates it over to it's original position
   "5250": "object_2d_pos_is_moving2",
+  "5251": "object_2d_get_pos_val_ofs",  // params: (hash/string: object2D, outVarX, outVarY)
+  "5252": "object_2d_move_pos_stored",  // val pos mover > the (x,y)+rate target stored in anm/global default (0xd64388), skipping if unchanged; params: (hash/string: object2D)
   "5253": "set_object_2d_pos_relative", // params: (hash/string: element, int: x, int: y) - sets the element position relative to it's parent
   "5260": "object_2d_depth_is_moving",
   "5261": "object_2d_get_depth",
@@ -357,6 +379,7 @@
   "5534": "object_2d_canvas_get_string",
   "5535": "paint_object_2d_canvas",
   "5600": "object_2d_set_anm_res", // params: (hash/string: object2D, hash/string: anmRes)
+  "5621": "object_2d_get_anm_res_name",
   "5622": "set_object_2d_anm_res_animated", // params: (hash/string: object2D, hash/string: anmRes, optional unsigned: animationNum)
   "5626": "object_2d_anm_merge_string",
   "5627": "object_2d_get_anm_by_id",
@@ -405,6 +428,7 @@
   "5911": "set_object_2d_text", // params: (hash/string: el, string: text) formerly called attach_text
   "5932": "object_2d_set_text_color", // params: (string/hash: object2D, float: R | int colour, float: G, float: B) e.g. set_text_colour(0x12345678h, 6) or set_text_colour(0x12345678h, 1.0f, 0.7f, 0.3f)
   "5951": "update_object_2d_chara_res",
+  "5958": "object_2d_set_drwres_attr",  // params: (hash/string: object2D, hash/string: attrName)
   "5970": "setup_object_2d_line",
   "5971": "setup_object_2d_line_type1",
   "5972": "object_2d_line_begin",
@@ -484,11 +508,12 @@
   "6244": "object_3d_move_pos2",
   "6245": "object_3d_pos_is_moving_ofs",
   "6246": "object_3d_get_pos_ofs",
+  "6247": "object_3d_move_pos_target", // flushes the obj3D pos mover, compares (X,Y,Z) w/ mover target, re-arms if different & refreshes the value triple; params: (hash/string: object3D, float: X, float: Y, float: Z)
   "6248": "object_3d_move_pos_ofs",
   "6249": "object_3d_move_pos_ofs2",
   "6250": "object_3d_pos_is_moving2",
   "6251": "object_3d_get_pos_all",
-  "6252": "object_3d_get_pos_world", // resolves the obj3D by name/handle, computes parent-multiplied world matrix w/ lfwCObj3D::__Pst_MulParent + CalcMatrix then writes its translation to three out vars; optional trailing (inX,inY,inZ) vector is transformed by that world matrix, default (0,0,0) = the object's world position; therefore params: (hash/string/int: object3D, outX, outY, outZ, opt float: inX, inY, inZ) pretty cool
+  "6252": "object_3d_get_pos_world", // resolves obj3D by name/handle, computes parent-mult world matrix w/ lfwCObj3D::__Pst_MulParent + CalcMatrix, writes its translation to out vars; note optional trailing (inX,inY,inZ) vector is transformed by that world matrix, default (0,0,0) = the object's world position; therefore params: (hash/string/int: object3D, outX, outY, outZ, opt float: inX, inY, inZ) - pretty cool
   "6260": "object_3d_attr_opacity_is_moving_old", // appears to be legacy? calls lfwCEnv::Obj3D_IsMovingALP(screen, attr); nearly identical to 6320 (Obj3D_AttrAlphaIsMoving) but this variant also skips objects with the +0x158 flag bit set (haven't checked what that means). params: (int: screen, int: attr)
   "6261": "object_3d_move_attr_opacity_old", // appears to be legacy? calls lfwCEnv::Obj3D_MoveALP(screen, attr, target, rate, LXP_MOVE); 6323 is the newer AttrAlphaMove variant - the variant takes an extra bool; regardless params: (int: screen, int: attr, float: targetAlpha, float: rate, int: moveType)
   "6262": "object_3d_set_attr_opacity_old", // appears to be legacy? identical to 6322, params: (int: screen, int: attr, float: alpha)
@@ -821,21 +846,33 @@
   "14512": "create_monochrome_filter", // params: (hash/string: targetElement, float: intensity)
   "14530": "delete_filter", // params: (hash/string: targetElement, float: unkNum)
   "14540": "set_filter_fade", // params: (hash/string: targetElement, float: intensity)12
-  "14800": "play_music", // param: (string: musicName)
-  "14801": "play_music5", // params: (string/int: musName/trackNumber)
-  "14802": "play_music2", // params: (musName)
-  "14803": "play_music3", // params: (musName) - note: maybe rename to play_music_stream?
-  "14804": "play_music4", // params: (string/int: musName/trackNumber) - seems to be mainly for sfx
-  "14805": "is_music_playing", // params: (string: musicName)
-  "14806": "smooth_end_music", // params: (string: musicName, optional float: fadeTime, optional int: stepCount)
-  "14807": "is_music_fade_progress", // params: (int: MusicHandle) returns 1 if the music hasn't finished fading else 0
-  "14808": "smooth_end_bgm", // params: (string: musicName, optional int: fadeTime)
-  "14809": "fade_out_music", // params: (string: musicName, float: duration)
-  "14810": "get_current_bgm", // no params; used with 14808 in StopCurrentBGM (defined @ progcommon)
-  "14815": "get_current_mus", // no params; difference between this and get_current_bgm is currently unclear
-  "14817": "get_open_stream_by_idx", // params: (int: Stream) returns the handle of the music playing in the specified stream
-  "14822": "is_music_loaded_by_handle", // params: (int: MusicHandle)
-  "14827": "update_bgm_stream", // no params; UpdateBicycleBGM in prog common is a wrapper over this
+  "14800": "play_bgm", // SND_Open(SND_PORT 2 = BGM, frmt 1, pool 4, {name}); opens the BGM stream and returns handle (use w/ play_stream to start it and 14805 is_music_opening to wait); params: (string: musicName)
+  "14801": "play_music5",
+  "14802": "play_event_music", // SND_Open(port 4 = EVE, frmt 1, pool 4) w/ the track name: opens an event-music stream & returns handle; params: (string: trackName)
+  "14803": "play_voice",  // MakeSEName(name, YW_SND_TALKER) + SND_Open(port 5 = VOICE): opens a voice stream and returns handle; params: (string: voiceName)
+  "14804": "play_sound_effect", // yw::CSoundManager::SE_Play(pool, id, uint, bool) for numeric track ids, or MakeSEName + lxpCSoundManager::EFF_Open2 + SoundEffect::Play2 for string names: plays a sound effect; params: (int: trackNumber, opt string: seName, ...)
+  "14805": "is_music_opening", // __lxpCSoundStream::IsOpening on handle's stream; returns 1 while the opened stream is still loading - use w/ 14800/14802/14803; params: (int: soundHandle)
+  "14806": "play_stream", // lxpCSoundManager::STR_Play(handle, fade, flags): starts playback of an opened stream via the per-port player table (ports 2-5) params: (int: soundHandle, opt float: fade = 1.0, opt int: mode)
+  "14807": "is_music_playing_by_handle", //  yw::CSoundManager::SND_IsPlaying(handle): returns 1 while the stream is playing (including its fade-out phase); params: (int: soundHandle)
+  "14808": "stop_stream", // lxpCSoundManager::STR_Stop(handle, fadeCount) (+ criAtomExPlayer_Stop in 1m) fade-out stop of opened stream; params: (int: soundHandle, opt int: fadeCount)
+  "14809": "close_stream", // yw::CSoundManager::SND_Close(handle, uint); releases opened stream; params: (int: soundHandle, opt int)
+  "14810": "get_current_bgm", // reads current-BGM handle slot (slot 2 where 2 = BGM, 3 = SUR, 4 = EVE, 5 = VOICE)
+   // todo: figure out what 14811 is - in 1m it's a stub
+  "14812": "get_bgm_play_pos",  // __lxpCSoundStream::GetPlayPos for cur BGM stream; no params - returns the playback pos
+  "14813": "dup_sound_table_string",
+  "14814": "set_chara_create_flag", // no params
+  "14815": "get_current_sur", // 14810 (get_current_bgm) but for sur
+  "14816": "play_sur", // SND_Open(SND_PORT 3 = SUR, frmt 1, pool 4) - opens the SUR stream & returns handle; params: (int: soundId)
+  "14817": "get_open_stream_by_idx", // reads the open-stream handle array [sndMgr + 0x3a4 + N*4] (N = 0..6; the slot equals the SND_PORT: 2=BGM, 3=SUR, 4=EVE, 5=VOICE); params: (int: streamSlot) - returns handle
+  "14819": "play_current_map_sur", // no params; uses ywGameDataUtil::GetMapSoundSUR(mapName) then SND_Open(port 3 = SUR); closes the previous stream
+  "14820": "play_current_map_bgm", // no params; uses ywGameDataUtil::GetMapSoundBGM(currentMap) then SND_Open(port 2 = BGM); closes the previous stream
+  "14821": "get_stream_play_pos", // inlined __lxpCSoundStream::GetPlayPos; params: (int: soundHandle) - returns the playback pos
+  "14822": "is_stream_stopping", // inlined __lxpCSoundStream::IsStopping on the handle's stream: returns 1 while stream is in its stopping/fade-out (phase i guess? whats the word here); params: (int: soundHandle)
+  "14823": "is_stream_paused", // inlined __lxpCSoundStream::IsPause on the given handle's stream; params: (int: soundHandle) - returns bool
+  "14824": "get_stream_play_pos_by_idx", // same as 14821 but by slot; params: (int: streamSlot)
+  "14825": "pause_stream", // lxpCSoundManager::STR_Pause(handle, bool, uint); params: (int: soundHandle, bool: pause, opt int: fadeCount)
+  "14826": "set_bgm_auto_fade",  // writes snd mngr's auto-fade req block; params: (int: nextId, bool idk, bool idc, float: fadeTime)
+  "14827": "update_bgm_stream", // TODO: confirm
   "15102": "create_yokai", // returns handle, params: (hash: ParamID, int: unk set to 2, int: unk set to 0, int: unk set to 3, int: unk set to 0, int: unk set to -1, int: unk set to 1)
   "15114": "get_equipped_wallpaper", // no params; in yw2 it's 1: Cool Blue, 2: Antique Blossoms etc
   "15117": "give_item", // Gives the player items. Warning: this dosen't safely handle item limits use the reference function AddItem (defined in prog common) instead as it handles it properly. params: (hash: ItemID, int: ItemQuantity)
@@ -881,7 +918,7 @@
   "15270": "get_player_metadata", // params: (int: Metadata) 5 = total play time in seconds
   "15298": "generic_reserve_handle", // no params;
   "15300": "set_yokai_level", // params: (hash: Yo-kai Handle, int: level)
-  "15310": "heal_party", //no params
+  "15310": "heal_party", // no params
   "15320": "get_item_equip_info4",
   "15340": "get_party_num", // no params; returns the amount of Yo-kai the player can befriend without taking into account 0x0646F45E - use GetPartyMemberMax from prog menu instead
   "15350": "get_official_party_handle",
