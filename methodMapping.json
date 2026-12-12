@@ -1,3 +1,5 @@
+
+
 {
   "20": "call", // return 0 (Calls another method by name or crc with all arguments, ignoring the first one)
   "21": "call2", // alias for sub20 (executes the same exact code)
@@ -118,7 +120,7 @@
   "2514": "bright_fade_all_refresh", // walks all fade entries of the fade manager, OR-ing bit0 into the state bytes to force a refresh; returns 1; no params
   "2519": "is_bright_fade_all_not_over", // no params;
   "2600": "timer_reset", // calls ywCEnv::Timer_Reset() on the env, returns 1; no params
-  "2601": "countdown_setup_view",  // stores the CRC32 of the argument at env+0xdde8 then calls ywCEnv::Countdown_SetUpView; params: (hash/string: viewName)
+  "2601": "countdown_setup_view", // calls ywCEnv::Countdown_SetUpView; params: (hash/string: viewName)
   "2610": "timer_start", // zeroes the float time counter @ env+0x1B0, which is read by 2611 (timer_get_elapsed); no params
   "2611": "timer_get_elapsed", // returns the float at env+0x13b0 aka the elapsed time since sub2610; no params
   "2710": "bg_load_cache_clear", // lxpCBGLoadManager::CacheClear(1, 0, 0) on env bg load mngr @ env+0x10B0; no params
@@ -324,7 +326,7 @@
   "4148": "ctrl_camera_tilt_interp", // params: (int: layer, float: tiltAngle, float: duration, int: mode)
   "4149": "ctrl_camera_tilt_interp_add", // additive ver of 4148:
   "4150": "is_camera_fov_all_moving", // useslxpCCameraControl::IsMoveFovAll; params: (int: layer)
-  "4151": "ctrl_get_camera_fov_all",  // params: (int: layer, out: fov, out: tilt)
+  "4151": "ctrl_get_camera_fov_all", // params: (int: layer, out: fov, out: tilt)
   "4160": "ctrl_get_camera_near_clip", // params: (int: layer, out: nearClip)
   "4161": "ctrl_camera_near_clip", // params: (0, float: nearClip)
   "4170": "ctrl_get_camera_roll", // params: (int: layer, out: roll)
@@ -388,6 +390,7 @@
   "5003": "create_object_2d_layer0", // params: (string: elementName, int: screen, int: XPos, int: YPos); difference between this and create_element is currently unclear
   "5005": "object_2d_set_visibility", // finally decided to double check and document it; params: (hash/string: object2D, int: visibility)
   "5006": "object_2d_set_enable_ctrl", // inlined v __lfwCObject::SetEnableCtrl; params: (hash/string: object2D, bool/var: enable)
+  "5007": "object_2d_set_enable_step", // uses __lfwCObject::SetEnableStep; params: (hash/string: object2D, bool: enable)
   "5008": "object_2d_set_visibility_multi", // same params as set_element_visibility; differences are unclear (skips anim?)
   "5009": "object_2d_is_exist", // params: (hash/string: ElementID/ElementName)
   "5010": "object_2d_search_child",
@@ -416,6 +419,9 @@
   "5062": "object_2d_is_enable_step",
   "5063": "object_2d_is_enable_draw",
   "5070": "object_2d_set_active_keep_on_pop", // writes a flag; this flag makes __lfwCObject::PopActive keep the live active bit instead of restoring the pushed one; params: (hash/string: object2D, bool: keep)
+  "5071": "object_2d_set_ctrl_keep_on_pop", // params: (hash/string: object2D, bool: keep)
+  "5072": "object_2d_set_step_keep_on_pop", // params: (hash/string: object2D, bool: keep)
+  "5073": "object_2d_set_draw_keep_on_pop", // params: (hash/string: object2D, bool: keep)
   "5100": "object_2d_opacity_animation_is_occuring", // params: (hash/string: targetElement) returns 1 if an animation is occuring else 0
   "5101": "object_2d_get_opacity",
   "5102": "set_object_2d_opacity", // finally stopped being lazy and confirmed it so I can document it - params: (hash/string: element, float: opacity) 1f = fully opaque and 0f = invisible
@@ -468,16 +474,19 @@
   "5260": "object_2d_depth_is_moving",
   "5261": "object_2d_get_depth",
   "5262": "object_2d_set_depth",
+  "5263": "object_2d_depth_move", // params: (hash/string: object2D, float: depth, float: rate, int: moveType)
+  "5264": "object_2d_depth_move_add", // additive ver of 5263
   "5265": "object_2d_depth_is_moving_ofs",
   "5266": "object_2d_get_depth_ofs",
   "5267": "object_2d_set_depth_ofs",
   "5268": "object_2d_depth_move_ofs",
+  "5269": "object_2d_depth_move_ofs_add", // additive ver of 5268
   "5270": "object_2d_depth_is_moving2",
   "5271": "object_2d_get_depth_all",
   "5281": "object_2d_set_pos_shake",
   "5282": "object_2d_shake_pos",
   "5283": "object_2d_shake_pos_single",
-  "5284": "object_2d_pos_shake_is_moving", // params: (hash/string: object2D); returns 1 while the position shake is still animating - in 1s this is just lfwCObj2D::PosShk_IsMoving inlined
+  "5284": "object_2d_pos_shake_is_moving", // params: (hash/string: object2D); returns 1 while the position shake is still animating - in 1m this is just lfwCObj2D::PosShk_IsMoving inlined
   "5300": "object_2d_res_delete",
   "5301": "object_2d_search_res",
   "5302": "object_2d_nearest_res",
@@ -607,6 +616,10 @@
   "6001": "delete_object_3d", // params: (res)
   "6002": "create_object_3d",
   "6003": "create_object_3d_layer0",
+  "6005": "object_3d_set_visibility", // uses __lfwCObject::SetActive; 3D ver of 5005; params: (hash/string: object3D, bool: visible)
+  "6006": "object_3d_set_enable_ctrl", // uses SetEnableCtrl; 3D ver of 5006; params: (hash/string: object3D, bool: enable)
+  "6007": "object_3d_set_enable_step", // uses SetEnableStep; 3D ver of 5007; params: (hash/string: object3D, bool: enable)
+  "6008": "object_3d_set_visibility_multi", // uses SetEnableDraw; 3D ver of 5008; params: (hash/string: object3D, bool: enable, opt hash/string: object3D)
   "6009": "object_3d_is_exist", // params: (res)
   "6010": "object_3d_search_child",
   "6011": "object_3d_get_parent",
@@ -620,6 +633,7 @@
   "6032": "object_3d_assign_basic_ui_callback",
   "6033": "object_3d_assign_advanced_ui_callback",
   "6034": "object_3d_set_pen_callback_ch3",
+  "6040": "object_3d_has_seq", // returns 1 if a script sequence is attached; 3D ver of 5040; params: (hash/string: object3D)
   "6041": "object_3d_play_ev_callback",
   "6042": "object_3d_play_seq_by_index",
   "6043": "object_3d_bind_ev_callback",
@@ -634,9 +648,14 @@
   "6071": "object_3d_is_enable_ctrl",
   "6072": "object_3d_is_enable_step",
   "6073": "object_3d_is_enable_draw",
+  "6080": "object_3d_set_active_keep_on_pop", // writes the active keep-on-pop flag; 3D ver of 5070; params: (hash/string: object3D, bool: keep)
+  "6081": "object_3d_set_ctrl_keep_on_pop", // writes the ctrl keep-on-pop flag; 3D ver of 5071; params: (hash/string: object3D, bool: keep)
+  "6082": "object_3d_set_step_keep_on_pop", // writes the step keep-on-pop flag; 3D ver of 5072; params: (hash/string: object3D, bool: keep)
+  "6083": "object_3d_set_draw_keep_on_pop", // writes the draw keep-on-pop flag; 3D ver of 5073; params: (hash/string: object3D, bool: keep)
   "6101": "object_3d_get_opacity",
   "6102": "set_object_3d_opacity",
   "6103": "object_3d_apply_blink_effect", // params: (hash/string: target, float: intensity, float: frameDuration, int: unk3) - works on models may work on other elements
+  "6112": "set_object_3d_tint", // 3D ver of 5112; params: (hash/string: object3D, float: r, float: g, float: b)
   "6113": "object_3d_set_tint_animated",
   "6114": "object_3d_set_tint_animated2",
   "6121": "object_3d_get_tint",
@@ -647,25 +666,30 @@
   "6204": "object_3d_move_scale2",
   "6205": "object_3d_scale_is_moving_ofs",
   "6206": "object_3d_get_scale_ofs",
+  "6207": "object_3d_set_scale_ofs", // params: (hash/string: object3D, float: x, float: y, float: z)
   "6208": "object_3d_move_scale_ofs",
   "6209": "object_3d_move_scale_ofs2",
+  "6210": "object_3d_scale_is_moving2", // 3D ver of 5210; params: (hash/string: object3D)
   "6211": "object_3d_get_scale_all",
   "6220": "object_3d_rot_is_moving",
+  "6222": "object_3d_set_rot", // 3D ver of 5222; params: (hash/string: object3D, float: x, float: y, float: z)
   "6223": "object_3d_move_rot",
   "6224": "object_3d_move_rot2",
   "6225": "object_3d_rot_is_moving2",
   "6226": "object_3d_get_rot",
+  "6227": "object_3d_set_rot_ofs", // 3D ver of 5227; params: (hash/string: object3D, float: x, float: y, float: z)
   "6228": "object_3d_move_rot3",
   "6229": "object_3d_move_rot4",
   "6230": "object_3d_rot_is_moving3",
   "6231": "object_3d_get_rot_all",
   "6240": "object_3d_pos_is_moving",
   "6241": "object_3d_get_pos",
+  "6242": "object_3d_set_pos", // 3D ver of 5242's pos block write; params: (hash/string: object3D, float: x, float: y, float: z)
   "6243": "object_3d_move_pos",
   "6244": "object_3d_move_pos2",
   "6245": "object_3d_pos_is_moving_ofs",
   "6246": "object_3d_get_pos_ofs",
-  "6247": "object_3d_move_pos_target", // flushes the obj3D pos mover, cmps (X,Y,Z) w/ the mover target, refreshes val triple; params: (hash/string: object3D, float: X, float: Y, float: Z)
+  "6247": "object_3d_move_pos_target", // params: (hash/string: object3D, float: X, float: Y, float: Z)
   "6248": "object_3d_move_pos_ofs",
   "6249": "object_3d_move_pos_ofs2",
   "6250": "object_3d_pos_is_moving2",
