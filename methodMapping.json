@@ -989,16 +989,16 @@
   "18004": "inc_page_cnt",
   "19000": "is_debug", // no params; returns 1 on developer builds
   "19091": "get_flag_info13",
-  "20012": "set_ev_frame_stop",
+  "20012": "set_ev_frame_stop_i1",
   "20051": "proc_start",
   "21002": "create_chara_by_filepath",
   "21003": "create_chara_2d_by_filepath",
-  "21004": "delete_chara",
+  "21004": "delete_chara_i1",
   "21200": "set_chara_ground",
-  "21201": "set_chara_culling",
+  "21201": "set_chara_culling_i1",
   "21203": "set_chara_foot_effect",
   "21204": "set_chara_check_ground_attr",
-  "21205": "set_chara_mesh_visible",
+  "21205": "set_chara_mesh_visible_i1",
   "21209": "attach_chara",
   "21210": "detach_chara",
   "21211": "set_chara_lookat", // params: (string/hash: handle, int: mode, ...) mode 2 = lookat pos, 3 = lookat chara, 5 = reset lookat
@@ -1006,15 +1006,15 @@
   "21214": "set_icon_to_chara",
   "21217": "keep_manip_mot",
   "21300": "set_shadow_visible",
-  "21301": "set_shadow_bone",
-  "21302": "set_shadow_type",
-  "21303": "set_shadow_roty",
-  "21304": "set_shadow_scale",
+  "21301": "set_shadow_bone_i1",
+  "21302": "set_shadow_type_i1",
+  "21303": "set_shadow_roty_i1",
+  "21304": "set_shadow_scale_i1",
   "21305": "set_shadow_raycast",
   "22000": "is_chara_evp_not_over", // no params;
   "22002": "set_chara_evp_motion", // params: (hash/string: handle, string: animation, opt int: unk, opt float: speed?)
   "22003": "is_chara_evp_motion_not_over", // params: (hash/string: handle)
-  "22011": "set_map_shadow",
+  "22011": "set_map_shadow_i1",
   "22012": "set_rot",
   "23000": "start_chara_motion_path", // params: (hash/string: handle, numeric: targetX, numeric: targetY, numeric: targetZ, numeric: duration, float: directionWeight, string/hash: unkID)
   "23001": "is_chara_motion_not_over", // no params;
@@ -1022,18 +1022,18 @@
   "23005": "start_chara_rot_steering", // params: (string/hash: handle, int: mode?, numeric: yawDeg, numeric: duration, int: unkNum, int: unkSpeedOrDelay, string: anim) mode 0 = Absolute rotation steering, 1 = Offset-relative steering
   "23501": "img_delete",
   "23601": "img_set_anm",
-  "24100": "map_filter_fade",
+  "24100": "map_filter_fade_i1",
   "24101": "set_weather",
-  "25002": "set_chara_light",
-  "25500": "load_event_camera",
+  "25002": "set_chara_light_i1",
+  "25500": "load_event_camera_i1",
   "25551": "ctrl_camera_roll", // params: (int: cameraLayer, numeric: rollAngle (radians?), numeric: duration, int: mode)
   "26000": "cut_info",
-  "26001": "start_first_cut", // no params;
+  "26001": "start_first_cut_i1",  // no params; cross-game ID - not dispatchable in YW1's engine; same command as sub16029 (official: YW_SQ_CMND_START_FIRST_CUT)
   "26002": "start_cut",
   "26003": "cut_info_count",
   "26004": "cut_info_setup",
-  "26050": "setup_visual_event", // no params;
-  "26051": "setup_seamless_event", // no params;
+  "26050": "setup_visual_event_i1",  // no params; cross-game ID - not dispatchable in YW1's engine; same command as sub16031 (official: YW_SQ_CMND_SETUP_VISUAL_EVENT)
+  "26051": "setup_seamless_event_i1",  // no params; cross-game ID - not dispatchable in YW1's engine; same command as sub16035 (official: YW_SQ_CMND_SETUP_SEAMLESS_EVENT)
   "26100": "npc_chara_delete_all",
   "26101": "npc_disable_event_app",
   "27003": "set_light",
