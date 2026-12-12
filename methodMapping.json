@@ -48,7 +48,7 @@
   "1122": "pad_response_set_pen", // keeps the type-6 (script) entry w/ the highest id & writes the bool into its pen byte; params: (bool: pen) use w/ 1110/1112
    // TODO: document 1125, 1126
   "1130": "ctrl_get_cpad_x", // no params
-  "1131": "ctrl_get_cpad_x", // no params
+  "1131": "ctrl_get_cpad_y", // no params
   "1132": "ctrl_get_right_stick_x", // no params
   "1133": "ctrl_get_right_stick_y", // no params
   "1200": "ctrl_pen_is_not_on_main", // unofficial name; params (opt int: key); inverse of 1201, see below:
@@ -1002,7 +1002,7 @@
   "14511": "create_sepia_filter", // params: (hash/string: targetElement, float: intensity)
   "14512": "create_monochrome_filter", // params: (hash/string: targetElement, float: intensity)
   "14530": "delete_filter", // params: (hash/string: targetElement, float: unkNum)
-  "14540": "set_filter_fade", // params: (hash/string: targetElement, float: intensity)12
+  "14540": "set_filter_fade", // params: (hash/string: targetElement, float: intensity)
   "14800": "play_bgm", // SND_Open(SND_PORT 2 = BGM, frmt 1, pool 4, {name}); opens the BGM stream and returns handle (use w/ play_stream to start it and 14805 is_music_opening to wait); params: (string: musicName)
   "14801": "play_music5",
   "14802": "play_event_music", // SND_Open(port 4 = EVE, frmt 1, pool 4) w/ the track name: opens an event-music stream & returns handle; params: (string: trackName)
