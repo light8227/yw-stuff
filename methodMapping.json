@@ -29,40 +29,112 @@
   "623": "math_atan2", // return 0 (Gets the arctangent of two values (y and x) considering the correct quadrant and sets to another variable)
   "630": "math_powf", // return 0 (Raises a base value to the power of an exponent and sets to another variable. Allows fractional bases and exponents)
   "631": "math_exp", // return 0 (Gets e (Euler’s number) raised to the power of a value and sets to another variable)
-  "1100": "ctrl_btn_not_pressed",  // params: (int: key)
-  "1101": "ctrl_btn_pressed", // (int: key)
-  "1102": "ctrl_btn_released",  // (int: key); as per the name it returns 1 on the exact frame the key is released
+  "1000": "ctrl_pen_pressed_any",
+  "1001": "get_env_input_flag_b7", // TODO: document in more detail; returns bit7 of the envlib state byte @ envlib+0x81C - note that sub1000 uses bit6 & battle Frame_Step bit4; no params
+  // TODO: figure out 1010 - stubbed in 1m
+  "1100": "ctrl_btn_not_pressed", // params: (int: key)
+  "1101": "ctrl_btn_pressed", // params: (int: key)
+  "1102": "ctrl_btn_released", // params: (int: key) - returns 1 on the frame the key is released
   "1103": "ctrl_btn_held", // param: (int: key)
-  "1104": "ctrl_btn_repeat",  // fires periodically while the key stays held, like CPad::CheckDownR; params: (int: key)
-  "1110": "pad_response_assign", // calls lfwCInputManager::PadResponse_Assign(LXP_INF_MEM, seq, varseq, id): registers a pad-response entry (script callback on pad state) into the response array (up to 50);
-  "1112": "pad_response_delete", // calls lfwCInputManager::PadResponse_Delete(id); params: (int: responseId)
-  "1114": "pad_response_set_enable",  // inlined lfwCInputManager::PadResponse_SetActive; params: (int: responseId, bool: enable)
-  "1130": "get_analog_x", // no params
-  "1131": "get_analog_y", // no params
-  "1201": "ctrl_pen_is_on_main", // official name, formerly named "is_touchscreen_pressed", // no params
+  "1104": "ctrl_btn_repeat", // TODO: explain difference between this and held in detail; fires periodically while the key stays held; params: (int: key)
+  "1110": "ctrl_pad_response_assign", // lfwCInputManager::PadResponse_Assign(LXP_INF_MEM, seq, varseq, id): registers a pad-response entry (script callback on pad state) into the response array (stride-0x68 entries at ctx+0x238, up to 50); no script params (id/args come via the sequence context)
+   // TODO: document 1111
+  "1112": "ctrl_pad_response_delete", // lfwCInputManager::PadResponse_Delete(id); params: (int: responseId)
+  "1113": "ctrl_make_key_bitmask", // builds a bitmask from the arguments post-GetAsInt; params: (...int: indices); return type uint
+  "1114": "pad_response_set_enable", // inlined lfwCInputManager::PadResponse_SetActive; params: (int: responseId, bool: enable)
+   // TODO: document 1115 (int: key)
+  "1120": "pad_response_assign_multi", // just extended 1110; params: (callbackEntry1, opt CallbackEntry2, opt CallbackEntry3, opt CallbackEntry4, opt CallbackEntry5, opt CallbackEntry6)
+  "1121": "pad_response_delete_script", // no params
+  "1122": "pad_response_set_pen", // keeps the type-6 (script) entry w/ the highest id & writes the bool into its pen byte; params: (bool: pen) use w/ 1110/1112
+   // TODO: document 1125, 1126
+  "1130": "ctrl_get_cpad_x", // no params
+  "1131": "ctrl_get_cpad_x", // no params
+  "1132": "ctrl_get_right_stick_x", // no params
+  "1133": "ctrl_get_right_stick_y", // no params
+  "1200": "ctrl_pen_is_not_on_main", // unofficial name; params (opt int: key); inverse of 1201, see below:
+  "1201": "ctrl_pen_is_on_main", // official name, formerly named "is_touchscreen_pressed"; no params
+  "1202": "ctrl_pen_released", // params: (opt int: key)
+  "1203": "ctrl_pen_pressed", // params: (opt int: key)
+   // TODO: figure out what these bits correspond to:
+  "1204": "ctrl_pen_tap_word_bit0",// (opt int: key)
+  "1205": "ctrl_pen_tap_word_bit6", // params: (opt int: key)
+  "1206": "ctrl_pen_tap_word_bit2",// params: (opt int: key)
+  "1207": "ctrl_pen_can_tap", // is touch tap not drag? params: (opt int: key)
   "1210": "ctrl_pen_get_lx", // official name, formerly named "get_touch_xpos", // no params
   "1211": "ctrl_pen_get_ly", // official name, formerly named "get_touch_ypos", // no params
+  "1212": "ctrl_pen_get_lx2", // (opt int: key)
+  "1213": "ctrl_pen_get_ly2", // (opt int: key)
   "1214": "get_touch_delta_x", // no params
   "1215": "get_touch_delta_y", // no params
+  "1219": "ctrl_pen_get_touch_frames", // returns amount of frames or 0 if the argument pen is not the active pen; params: (opt int: key)
+  "2000": "reset_system", // calls Reset_System instead of Reset_Game which return_title below calls params: (int: mode)
   "2001": "return_title", // no params; immediately kicks the player back to the title screen without warning or saving - generally don't use this but if you do use ReturnTitle() from prog common as it handles 0x141DC04D for you
   "2100": "is_menu_event_not_over", // no params;
+  "2101": "get_menu_event_state", //  no params
+  "2102": "loop_command_register", // calls lxpCLoopManager::__Command_Resist(LXP_INF_MEM, CMND, LXP_LOOP_FNC&, ...) registering a loop command at the env command-slot region; engine-internal, used to register script callbacks as loop commands; params: (int: cmndId, ...)
+  "2103": "loop_command_register2", // similar TODO: explain difference from above; params: (int: cmndId, ...)
   "2104": "start_menu_event", // params: (int: MenuNum, opt any: menuParams)
   "2106": "get_user_input_lock_state", // no params; getter version of set_user_input_lock_state()
+  "2107": "get_input_lock_state2", // no params
+  "2108": "set_input_lock_state2", // params: (bool: lock)
   "2109": "set_user_input_lock_state", // params: (int: shouldLock) if 0 allows/unlocks user input if 1, locks it; used during UI modal loading to prevent race condition bugs
-  "2110": "run_engine_command", // I debated for a while as to how to handle this; params: (int: engineCommand, any: paramA, any: paramB...) handles things from asynchronous network ops to save file I/O and more!
+  "2110": "run_engine_command", // I debated for a while as to how to handle this; params: (int: engineCommand, any: paramA, any: paramB...) handles things from asynchronous network ops to save file I/O and more! it runs a command depending on the ctx from the cur loop
   "2120": "get_delta_time", // no params; returns ms elapsed since last frame * 30
+  "2190": "layer_inc", // returns bool; no params; pushes a render/camera layer
+  "2191": "layer_dec", // returns bool; no params
+  "2192": "get_current_layer", // no params;
   "2202": "build_res_seq_bg",
   "2203": "build_res_seq",
+  // TODO: figure out in more detail what this actually does before adding "2209": "state_stack_check", // no params
   "2210": "play_seq_by_crc",
   "2211": "spawn_coroutine", // params: (string/hash: Function)
+  "2212": "get_seq_var_by_index", // resolves as a var w/ lxpCVarSeq::__SetAsDirect; params: (int: index)
+  "2213": "is_seq_playing", // no params
+  "2214": "get_seq_entry_name", // params: (int: id)
   "2220": "set_coroutine", // params: (string/hash: function)
   "2221": "set_coroutine_ex", // params: (string/hash: function, ...any: ...params)
+  "2222": "get_coroutine_var_by_index", // same as sub2212 but for the coroutine side; params: (int: index)
   "2223": "is_coroutine_set", // no params;
+  "2224": "get_coroutine_entry_name", // same as sub2214 but for the coroutine side; finds the entry by id and returns its name string; params: (int: id)
+  "2300": "async_queue_check_all", // ORs state of env queue pairs (list ptr + halfword count) & increase debug-global frame counter if debug enabled); no params
+  "2301": "async_queue_check1", // no params
+  "2302": "async_queue_check2", // no params
+  "2303": "async_queue_check3", // no params
+  "2304": "sound_state_check", // no params
+  "2400": "set_game_speed", // computes speed val clamped to 1-6 from args & speed & stores clamped speed to [env+0xDA4], 60/speed to [env+0xDA8] and the float ratio speed/base to [env+0xDAC]; params: (int: speed); aka game speed control
+  "2401": "get_game_speed", // returns [env+0xDA0]; no params
+  "2402": "get_game_speed_clamped", // returns [env+0xDA4]; aka the clamped (effective) game speed; no params
+  "2500": "bright_fade_get_value", // params: (int: fadeIndex)
+  "2501": "bright_fade_set_value", // params: (int: fadeIndex, float: value)
   "2502": "bright_fade", // params: (int: cameraLayer, float: intensity, numeric: duration)
+  "2503": "bright_fade_ex", // params: (int: cameraLayer, float: intensity, numeric: duration, int: moveType, any: extra)
+  "2504": "is_bright_fade2_not_over", // same as sub2509 (is_bright_fade_not_over) but reads 2nd state field; params: (int: cameraLayer)
   "2509": "is_bright_fade_not_over", // params: (int: cameraLayer)
+  "2511": "bright_fade_all_set_value", // reads the float arg, walks all fade entries of the fade manager writing the val; params: (float: value)
   "2512": "bright_fade_all", // params: (float: intensity, numeric: duration)
+  "2513": "bright_fade_all_ex", // params: (float: intensity, bool: unk)
+  "2514": "bright_fade_all_refresh", // walks all fade entries of the fade manager, OR-ing bit0 into the state bytes to force a refresh; returns 1; no params
   "2519": "is_bright_fade_all_not_over", // no params;
+  "2600": "timer_reset", // calls ywCEnv::Timer_Reset() on the env, returns 1; no params
+  "2610": "timer_start", // zeroes the float time counter @ env+0x1B0, which is read by 2611 (timer_get_elapsed); no params
+  "2611": "timer_get_elapsed", // returns the float at env+0x13b0 aka the elapsed time since sub2610; no params
+  "2710": "bg_load_cache_clear", // lxpCBGLoadManager::CacheClear(1, 0, 0) on env bg load mngr @ env+0x10B0; no params
+  "2722": "sram_cio_finalize", // checks SRAM state bytes, sets pending flag & calls lxpCSramCIO_Data::Finalize() on [env+0x620] when dirty; aka flushes pending save I/O; no params
+  // TODO: document these state flags
+  "2727": "get_sram_state1", // returns byte @ env+0x629 (SRAM/save I/O state flag); no params
   "2728": "async_task_not_over",
+  "2729": "get_sram_state2", // returns byte at env+0x62B (SRAM/save I/O state flag); no params
+  "2730": "get_sram_unk", // this is stubbed in 1m;
+  "2731": "get_sram_state3", // combines the env bytes +0x6F8/+0x6F9/+0x6FA into result; no params
+  "2737": "get_sram_state_6f9", // returns the byte at env+0x6F9; no params
+  "2738": "get_sram_state_6fa", // returns the byte at env+0x6FA; no params
+  "2739": "get_sram_state_6f8", // returns the byte at env+0x6F8; no params
+  "2900": "get_date_time", // switch over int arg, calling time()/localtime() and returning that component of the current time; params: (int: component)
+  "2920": "get_region", // returns the global at 0xD87608; aka the global read by lxpConfig_GetRegion()/GetRegionName(); -1 before __lxpSystem_Init sets it); no params
+  "2930": "get_language",// returns the global at 0xd87604 = the language config (the same global read by lxpConfig_GetLanguage()/GetLanguageName(); -1 until __lxpSystem_Init sets it); no params
+  "2950": "ugc_profanity_word", // runs ywCEnv::UGC_ProfanityWord(const char*) on the env, returning the result var; params: (string: word)
+  "2960": "get_eng_unk", // stubbed in 1m where it always returns 0;
+  "2965": "get_platform", // returns platform code see supported platforms section @ https://ykw-modding.github.io/yo-docs/modding-resources/file-formats/level5-sigs.html; no params
   "2966": "delete_res_all2",
   "3000": "delete_res_all",
   "3009": "res_is_enable_all",
@@ -71,6 +143,10 @@
   "3012": "objects_set_step_state",
   "3013": "objects_set_draw_state",
   "3018": "object_group_set_draw",
+  "3020": "render_state_setup", // no params; linked to sub3010 (set_overworld_render_mode)
+  "3023": "get_render_mode_state", // returns [loop+0x1F0]; no params
+  "3024": "get_render_mode", // returns [loop+0x1EC]; no params
+  "3028": "get_render_mode2", // returns word @ loop+0x1E8 (unsigned); no params
   "3030": "set_screen_3daex_flag",
   "3051": "set_capture_enable",
   "3300": "sky_delete_all",
@@ -83,7 +159,7 @@
   "3307": "sky_is_exist", // params: (string: skyName) checks if the specified sky has been loaded
   "3308": "sky_is_enable",
   "3309": "sky_is_enable_all",
-  "3310": "setup_sky", // inlined lfwCEnv::ResSky_Setup(screen, sky*): resolves sky by name & stores it as the active sky of screen slot 0-6; aka the engine ver of 3302 (load_sky)'s activation step
+  "3310": "setup_sky", // inlined lfwCEnv::ResSky_Setup(screen, sky*): resolves the sky by name & stores it as active sky of screen slot 0-6; engine variant of sub3302 load_sky's active step
   "3311": "get_active_sky_name",
   "3320": "delete_light_all",
   "3321": "delete_light",
@@ -123,7 +199,13 @@
   "3415": "create_img_unbuilt_layer0",
   "3420": "get_img_width", // params: (string/hash: resourceName) returns int: imageWidth in pixels
   "3421": "get_img_height", // params: (string/hash: resourceName) returns int: imageHeight in pixels
+  "3422": "get_img_width2", // returns second width (TODO: disambiguate the two); params: (string/hash: res)
+  "3423": "get_img_height2", // same but height
+  "3430": "img_state_set_int", // searches image list, merges int arg low byte into image state word @ 0x12C4, and on changed or float state is NaN, writes state & sets dirty byte; params: (string/hash: res, int: state)
+  "3431": "img_state_set_float", // same but float (@ 0x12C8)
+  "3432": "img_state_set_int_float", // takes both
   "3433": "is_file_at_location", // params: (string: FilePath)
+  "3434": "img_state_set_bool", // same but takes a bool merged @ [img+0x12C4] w/ dirty; params: (string/hash: res, bool: flag)
   "3480": "object_2d_img_prim",
   "3481": "object_2d_img_prim2",
   "3482": "delete_anm_all",
@@ -138,6 +220,10 @@
   "3510": "anm_is_exist", // params: (string: elementName) checks if an ANMC resource has been loaded
   "3511": "anm_is_enable",
   "3512": "anm_is_enable_all",
+  // TODO: document what each of these halfwords are
+  "3520": "anm_get_info_1fc", // params: (string/hash: anm)
+  "3530": "anm_get_info_25c", // params: (string/hash: anm)
+  "3540": "anm_get_info_27c", // params: (string/hash: anm)
   "3570": "init_sprite_container", // params: (string/hash: Element)
   "3571": "attach_sprite_element", // params: (string/hash: Element, string/hash: Resource, int: XOffset, int: YOffset, int: slot?)
   "3572": "finalize_sprite_container", // no params
@@ -154,7 +240,9 @@
   "3710": "model_is_exist", // no params; returns 1 if the model resource has been loaded yet else 0
   "3711": "model_is_enable",
   "3712": "model_is_enable_all",
+  "3720": "model_is_valid_ex", // returns bool, requires 5 args; params: (string/hash: model, ...)
   "3730": "search_chara_res",
+  "3731": "model_unk", // stubbed in 1m, where it always returns 1
   "3800": "mobiclip_delete_all",
   "3801": "mobiclip_delete",
   "3802": "mobiclip_load",
@@ -162,8 +250,11 @@
   "3804": "mobiclip_pause",
   "3805": "mobiclip_resume",
   "3810": "mobiclip_is_enable",
+  "3811": "mobiclip_get_info1", // params: (string/hash: mobiclip)
   "3812": "mobiclip_is_over",
   "3813": "mobiclip_is_load_not_over",
+  "3814": "mobiclip_get_state", // no params
+  "3815": "mobiclip_get_info2", // params: (string/hash: mobiclip)
   "3820": "mobiclip_get_current_time",
   "3850": "delete_base_res_all",
   "3851": "delete_base_res",
@@ -190,30 +281,30 @@
   "4000": "delete_camera_all",
   "4001": "delete_camera", // params: (string/hash: cameraName)
   "4002": "register_camera", // params: (string: cameraName, int: mode) type 0 = Locked (Normal), 1 = Unlocked (Preview?), 2 = Unk, 3 = Unk, 4 = Unk, 5+ = Unk
-  "4009": "camera_is_exist_by_name", // returns 1 only if ALL camera names resolve (4021 camera_is_exist is the by-layer ver of this); params: (...hash/string: cameraName)
+  "4009": "camera_is_exist_by_name", // accepts multiple, in which case returns 1 only if all exist; params: (hash/string: cameraName, ...)
   "4010": "assign_camera_layer", // params: (int: layer, string: cameraName) layer 0 is the default used for normal overworld  & menu rendering = camera layer 1 is higher and can be used to override it and so on.
   "4011": "get_camera_by_layer", // params: (int: layer)
   "4021": "camera_is_exist", // params: (int: layer) returns 1 if a camera exists at the specified layer else 0
-  "4102": "ctrl_camera_set_pos",  // params: (int: layer 0-6, numeric: X, numeric: Y, numeric: Z)
+  "4102": "ctrl_camera_set_pos", // params: (int: layer 0-6, numeric: X, numeric: Y, numeric: Z)
   "4103": "ctrl_camera_pos_interp", // params: (int: layer, numeric: XPos, numeric: YPos, numeric: ZPos, numeric: duration, int: mode)
   "4105": "is_camera_interp_not_over", // params: (int: layer)
-  "4107": "ctrl_camera_set_pos_ofs",  //params: (int: layer 0-6, numeric: X, numeric: Y, numeric: Z)
-  "4108": "ctrl_camera_pos_ofs_interp",  // ofs variant of 4103 (ctrl_camera_pos_interp; MovePosVal); params: (int: layer, numeric: X, Y, Z, numeric: duration, int: mode)
-  "4122": "ctrl_camera_set_ref",  // params: (int: layer 0-6, numeric: X, numeric: Y, numeric: Z)
-  "4123": "ctrl_camera_ref_interp", // params: (int: layer, numeric: XPos, numeric: YPos, numeric: ZPos, numeric: duration, int: mode)
-  "4127": "ctrl_camera_set_ref_ofs",  // params: (int: layer 0-6, numeric: X, numeric: Y, numeric: Z)
-  "4128": "ctrl_camera_ref_ofs_interp",  // ofs ver of 4123 (ctrl_camera_ref_interp; MoveRefVal); params: (int: layer, numeric: X, Y, Z, numeric: duration, int: mode)
-  "4142": "ctrl_camera_set_fov",  // set ver of 4143 (ctrl_camera_fov; MoveFovVal); params: (int: layer 0-6, numeric: fov)
+  "4107": "ctrl_camera_set_pos_ofs", //  params: (int: layer 0-6, numeric: X, numeric: Y, numeric: Z)
+  "4108": "ctrl_camera_pos_ofs_interp", // ofs ver of 4103 (ctrl_camera_pos_interp; MovePosVal); params: (int: layer, numeric: X, Y, Z, numeric: duration, int: mode)
+  "4122": "ctrl_camera_set_ref", // params: (int: layer 0-6, numeric: X, numeric: Y, numeric: Z)
+  "4123": "ctrl_camera_ref_interp", // params; (int: layer, numeric: XPos, numeric: YPos, numeric: ZPos, numeric: duration, int: mode)
+  "4127": "ctrl_camera_set_ref_ofs", // params: (int: layer 0-6, numeric: X, numeric: Y, numeric: Z)
+  "4128": "ctrl_camera_ref_ofs_interp", // ofs ver of 4123 (ctrl_camera_ref_interp; MoveRefVal); params: (int: layer, numeric: X, Y, Z, numeric: duration, int: mode)
+  "4142": "ctrl_camera_set_fov", // set ver of 4143 (ctrl_camera_fov; MoveFovVal); params: (int: layer 0-6, numeric: fov)
   "4143": "ctrl_camera_fov", // params: (0, int: fov (radians), transitionDurationScale, interpolation)
   "4145": "is_camera_tilt_not_over", // params: (int: layer)
   "4148": "ctrl_camera_tilt_interp", // params: (int: layer, float: tiltAngle, float: duration, int: mode)
   "4161": "ctrl_camera_near_clip", // params: (0, float: nearClip)
   "4181": "ctrl_camera_far_clip", // params: (int: layer? set to 0, float: distance)
-  "4200": "ctrl_camera_set_depth_level_3D",  // set ver of 4202 (ctrl_camera_depth_level_3D; MoveDptLvl); params: (int: layer, numeric: depthLevel)
+  "4200": "ctrl_camera_set_depth_level_3D", //  set ver of 4202 (ctrl_camera_depth_level_3D; MoveDptLvl); params: (int: layer, numeric: depthLevel)
   "4202": "ctrl_camera_depth_level_3D", // params: (0, float: time?, float: depthLevel?, numeric: unk3)
   "4207": "ctrl_camera_depth_level_rate_3D",
   "4212": "ctrl_camera_depth_range_2D",
-  "4220": "ctrl_camera_set_depth_range_3D",  // set ver of 4222 (ctrl_camera_depth_range_3D; MoveDptRng); params: (int: layer, numeric: depthRange)
+  "4220": "ctrl_camera_set_depth_range_3D", // set ver of 4222 (ctrl_camera_depth_range_3D; MoveDptRng); params: (int: layer, numeric: depthRange)
   "4222": "ctrl_camera_depth_range_3D",
   "4227": "ctrl_camera_depth_range_rate_3D",
   "4302": "ctrl_camera_shake", // params: (0, float: amplitudeX, float: amplitudeY, float: durationScale, int: shakeType)
@@ -231,7 +322,7 @@
   "5002": "create_object_2d", // params: (string: elementName, int: screen, int: XPos, int: YPos, opt int: unk5, opt string: ClickEvent, opt string: ClickTextureA, opt string: ClickTextureB); screen of 0 = top, 1 = bottom
   "5003": "create_object_2d_layer0", // params: (string: elementName, int: screen, int: XPos, int: YPos); difference between this and create_element is currently unclear
   "5005": "object_2d_set_visibility", // finally decided to double check and document it; params: (hash/string: object2D, int: visibility)
-  "5006": "object_2d_set_enable_ctrl",  // inlined v __lfwCObject::SetEnableCtrl; params: (hash/string: object2D, bool: enable)
+  "5006": "object_2d_set_enable_ctrl", // inlined v __lfwCObject::SetEnableCtrl; params: (hash/string: object2D, bool/var: enable)
   "5008": "object_2d_set_visibility_multi", // same params as set_element_visibility; differences are unclear (skips anim?)
   "5009": "object_2d_is_exist", // params: (hash/string: ElementID/ElementName)
   "5010": "object_2d_search_child",
@@ -246,7 +337,7 @@
   "5032": "assign_object_2d_basic_ui_callback", // params: same as assign_advanced_ui_callback but dosent have clickfunction
   "5033": "assign_object_2d_advanced_ui_callback", // params: (hash: UIElementHash aka CRC32 of filename, string: normalfunction, string: touchfunction, string: clickfunction) i.e. assign_advanced_ui_callback($local2, "MenuList_MatrixNormal", "MenuList_MatrixTouch", "Menu_MatrixClick"); // assign_advanced_ui_callback; $local2 is the CRC32 hash of the button object's name
   "5034": "object_2d_set_pen_callback_ch3",
-  "5040": "object_2d_has_seq",  // returns 1 if a script sequence (lxpCSequence_Obj at [obj+0x210]) is attached - attached by 5041/5042 (PlayByCRC), cleared by __lfwCObject::__Seq_Step at sequence end; params: (hash/string: object2D)
+  "5040": "object_2d_has_seq", // returns 1 if a script sequence (lxpCSequence_Obj @ [obj+0x210]) is attached; attached by 5041/5042 (PlayByCRC), cleared by __lfwCObject::__Seq_Step @ sequence end; params: (hash/string: obj2D)
   "5041": "object_2d_play_ev_callback",
   "5042": "object_2d_play_seq_by_index",
   "5043": "object_2d_bind_ev_callback", // params: (element, callback)
@@ -259,7 +350,7 @@
   "5061": "object_2d_is_enable_ctrl",
   "5062": "object_2d_is_enable_step",
   "5063": "object_2d_is_enable_draw",
-  "5070": "object_2d_set_active_keep_on_pop",  // params: (hash/string: object2D, bool: keep)
+  "5070": "object_2d_set_active_keep_on_pop", // writes a flag; this flag makes __lfwCObject::PopActive keep the live active bit instead of restoring the pushed one; params: (hash/string: object2D, bool: keep)
   "5100": "object_2d_opacity_animation_is_occuring", // params: (hash/string: targetElement) returns 1 if an animation is occuring else 0
   "5101": "object_2d_get_opacity",
   "5102": "set_object_2d_opacity", // finally stopped being lazy and confirmed it so I can document it - params: (hash/string: element, float: opacity) 1f = fully opaque and 0f = invisible
@@ -306,8 +397,8 @@
   "5247": "object_2d_set_offset", // params: (string/hash: object2D, int: XDelta, int: YDelta) applies an offset to the element from it's base position by XDelta piexls in the X-axis and YDelta pixels in the Y-axis. Does not stack
   "5248": "set_object_2d_animation_smooth", // params: (int: XOffset, int: YOffset, int: frameDuration, int: easing?) - note: since it's a setter (0, 0, 30, 0) animates it over to it's original position
   "5250": "object_2d_pos_is_moving2",
-  "5251": "object_2d_get_pos_val_ofs",  // params: (hash/string: object2D, outVarX, outVarY)
-  "5252": "object_2d_move_pos_stored",  // val pos mover > the (x,y)+rate target stored in anm/global default (0xd64388), skipping if unchanged; params: (hash/string: object2D)
+  "5251": "object_2d_get_pos_val_ofs", // params: (hash/string: object2D, outVarX, outVarY)
+  "5252": "object_2d_move_pos_stored", // params: (hash/string: object2D)
   "5253": "set_object_2d_pos_relative", // params: (hash/string: element, int: x, int: y) - sets the element position relative to it's parent
   "5260": "object_2d_depth_is_moving",
   "5261": "object_2d_get_depth",
@@ -379,7 +470,7 @@
   "5534": "object_2d_canvas_get_string",
   "5535": "paint_object_2d_canvas",
   "5600": "object_2d_set_anm_res", // params: (hash/string: object2D, hash/string: anmRes)
-  "5621": "object_2d_get_anm_res_name",
+  "5621": "object_2d_get_anm_res_name", // params: (hash/string: object2D) - returns string
   "5622": "set_object_2d_anm_res_animated", // params: (hash/string: object2D, hash/string: anmRes, optional unsigned: animationNum)
   "5626": "object_2d_anm_merge_string",
   "5627": "object_2d_get_anm_by_id",
@@ -428,7 +519,7 @@
   "5911": "set_object_2d_text", // params: (hash/string: el, string: text) formerly called attach_text
   "5932": "object_2d_set_text_color", // params: (string/hash: object2D, float: R | int colour, float: G, float: B) e.g. set_text_colour(0x12345678h, 6) or set_text_colour(0x12345678h, 1.0f, 0.7f, 0.3f)
   "5951": "update_object_2d_chara_res",
-  "5958": "object_2d_set_drwres_attr",  // params: (hash/string: object2D, hash/string: attrName)
+  "5958": "object_2d_set_drwres_attr", // resolves the 2nd param & returns its bool; params: (hash/string: object2D, hash/string: attrName)
   "5970": "setup_object_2d_line",
   "5971": "setup_object_2d_line_type1",
   "5972": "object_2d_line_begin",
@@ -508,7 +599,7 @@
   "6244": "object_3d_move_pos2",
   "6245": "object_3d_pos_is_moving_ofs",
   "6246": "object_3d_get_pos_ofs",
-  "6247": "object_3d_move_pos_target", // flushes the obj3D pos mover, compares (X,Y,Z) w/ mover target, re-arms if different & refreshes the value triple; params: (hash/string: object3D, float: X, float: Y, float: Z)
+  "6247": "object_3d_move_pos_target", // flushes the obj3D pos mover, compares (X,Y,Z) w/ the mover target, refreshes the value triple; params: (hash/string: object3D, float: X, float: Y, float: Z)
   "6248": "object_3d_move_pos_ofs",
   "6249": "object_3d_move_pos_ofs2",
   "6250": "object_3d_pos_is_moving2",
