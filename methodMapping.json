@@ -48,7 +48,7 @@
   "1122": "pad_response_set_pen", // keeps the type-6 (script) entry w/ the highest id & writes the bool into its pen byte; params: (bool: pen) use w/ 1110/1112
    // TODO: document 1125, 1126
   "1130": "ctrl_get_cpad_x", // no params
-  "1131": "ctrl_get_cpad_x", // no params
+  "1131": "ctrl_get_cpad_y", // no params
   "1132": "ctrl_get_right_stick_x", // no params
   "1133": "ctrl_get_right_stick_y", // no params
   "1200": "ctrl_pen_is_not_on_main", // unofficial name; params (opt int: key); inverse of 1201, see below:
