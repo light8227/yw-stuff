@@ -31,8 +31,6 @@
   "631": "math_exp", // return 0 (Gets e (Euler’s number) raised to the power of a value and sets to another variable)
   "1101": "ctrl_btn_pressed", // same params as other variant
   "1103": "ctrl_btn_held", // param: (int: key)
-  //1110: "assign_controller_callback",
-  //1113: "get_user_input_data" // params: (int: Key)
   "1130": "get_analog_x", // no params
   "1131": "get_analog_y", // no params
   "1201": "ctrl_pen_is_on_main", // official name, formerly named "is_touchscreen_pressed", // no params
@@ -43,13 +41,9 @@
   "2001": "return_title", // no params; immediately kicks the player back to the title screen without warning or saving - generally don't use this but if you do use ReturnTitle() from prog common as it handles 0x141DC04D for you
   "2100": "is_menu_event_not_over", // no params;
   "2104": "start_menu_event", // params: (int: MenuNum, opt any: menuParams)
-  // update 16th Januray 2026
   "2106": "get_user_input_lock_state", // no params; getter version of set_user_input_lock_state()
-  // update 2nd December 2025
   "2109": "set_user_input_lock_state", // params: (int: shouldLock) if 0 allows/unlocks user input if 1, locks it; used during UI modal loading to prevent race condition bugs
-  // update 1st February 2026
   "2110": "run_engine_command", // I debated for a while as to how to handle this; params: (int: engineCommand, any: paramA, any: paramB...) handles things from asynchronous network ops to save file I/O and more!
-  // update 14th December 2025
   "2120": "get_delta_time", // no params; returns ms elapsed since last frame * 30
   "2202": "build_res_seq_bg",
   "2203": "build_res_seq",
@@ -66,7 +60,6 @@
   "2966": "delete_res_all2",
   "3000": "delete_res_all",
   "3009": "res_is_enable_all",
-  // update 1st December 2025
   "3010": "set_overworld_render_mode", // params: (int: screenMode, opt int: modeArg) this has too many cases to explain here
   "3011": "objects_set_ctrl_state",
   "3012": "objects_set_step_state",
@@ -135,7 +128,6 @@
   "3505": "load_spr_image4",
   "3506": "preload_spr_image",
   "3507": "spr_image_build_end",
-  // update: 30th November 2025
   "3510": "anm_is_exist", // params: (string: elementName) checks if an ANMC resource has been loaded
   "3511": "anm_is_enable",
   "3512": "anm_is_enable_all",
@@ -152,7 +144,6 @@
   "3705": "load_model4",
   "3706": "preload_model",
   "3707": "model_build_end",
-  // update 2nd March 2026
   "3710": "model_is_exist", // no params; returns 1 if the model resource has been loaded yet else 0
   "3711": "model_is_enable",
   "3712": "model_is_enable_all",
@@ -202,7 +193,6 @@
   "4145": "is_camera_tilt_not_over", // params: (int: layer)
   "4148": "ctrl_camera_tilt_interp", // params: (int: layer, float: tiltAngle, float: duration, int: mode)
   "4161": "ctrl_camera_near_clip", // params: (0, float: nearClip)
-  // update 7th Februrary 2026
   "4181": "ctrl_camera_far_clip", // params: (int: layer? set to 0, float: distance)
   "4202": "ctrl_camera_depth_level_3D", // params: (0, float: time?, float: depthLevel?, numeric: unk3)
   "4207": "ctrl_camera_depth_level_rate_3D",
@@ -223,10 +213,8 @@
   "5001": "object_2d_delete", // params: (hash/string: ElementID/ElementName), note: it is highly recommended to use does_element_exist first before attempting to delete an element
   "5002": "create_object_2d", // params: (string: elementName, int: screen, int: XPos, int: YPos, opt int: unk5, opt string: ClickEvent, opt string: ClickTextureA, opt string: ClickTextureB); screen of 0 = top, 1 = bottom
   "5003": "create_object_2d2", // params: (string: elementName, int: screen, int: XPos, int: YPos); difference between this and create_element is currently unclear
-  // update 23rd December 2025
   "5005": "object_2d_set_visibility", // finally decided to double check and document it; params: (hash/string: object2D, int: visibility)
   "5008": "object_2d_set_visibility2", // same params as set_element_visibility; differences are unclear (skips anim?)
-  // update 10th December 2025
   "5009": "object_2d_is_exist", // params: (hash/string: ElementID/ElementName)
   "5010": "object_2d_search_child",
   "5011": "object_2d_get_parent",
@@ -257,13 +245,11 @@
   "5102": "set_object_2d_opacity", // finally stopped being lazy and confirmed it so I can document it - params: (hash/string: element, float: opacity) 1f = fully opaque and 0f = invisible
   "5103": "set_object_2d_opacity_fade", // params: (hash/string: element, float: TargetOpacity, int: FrameCount, optional int: unk3) 1f = fully opaque and 0f = invisible
   "5112": "set_object_2d_tint", // applies a multiplicative tint to a UI element params: (hash/string: UIElementID/Name, float: red, float: green, float: blue); this cannot be stacked - set_tint mostly works on images - use set_text_colour for text
-  // update 8th Februrary 2026
   "5113": "object_2d_set_tint_animated", // params: (hash/string: elementName, float: red, float: green, float: blue, int: duration, int: animType)
   "5114": "object_2d_set_tint_animated2",
   "5121": "object_2d_get_tint",
   "5200": "object_2d_scale_is_moving",
   "5201": "object_2d_get_scale",
-  // update 26th December 2025
   "5202": "object_2d_set_scale", // params: (hash/string: object2D, float: scaleX, float: scaleY)
   "5203": "object_2d_set_scale_animated", // params: (hash/string: element, float: scaleX, float: scaleY, int/float: duration, int: easing)
   "5204": "object_2d_move_scale",
@@ -366,14 +352,12 @@
   "5531": "object_2d_canvas_undo_next",
   "5535": "paint_object_2d_canvas",
   "5600": "object_2d_set_anm_res", // params: (hash/string: object2D, hash/string: anmRes)
-  // update 5th Februrary 2026
   "5622": "set_object_2d_anm_res_animated", // params: (hash/string: object2D, hash/string: anmRes, optional unsigned: animationNum)
   "5626": "object_2d_anm_merge_string",
   "5627": "object_2d_get_anm_by_id",
   "5629": "object_2d_get_anm_frame",
   "5640": "begin_object_2d_anm_merge",
   "5641": "end_object_2d_anm_merge",
-  // update 4th January 2026
   "5642": "object_2d_set_anm", // params: (parentEl, anmId, XPos, YPos)
   "5660": "setup_object_2d_numeric_anm",
   "5663": "update_object_2d_numeric_anm",
@@ -600,7 +584,6 @@
   "6984": "object_3d_line_edit_bone2",
   "6985": "object_3d_line_set_uv",
   "6988": "object_3d_line_update_bones",
-  // 268, 51, 41,
   "10010": "adjust_wait_frame",
   "11004": "create_chara",
   "11007": "delete_motion",
@@ -656,10 +639,8 @@
   "13017": "get_bg_process_state2",
   "13018": "get_bg_process_state3",
   "13019": "get_bg_process_state4",
-  // update 11th December 2025
   "13030": "get_3ds_network_eula_accept_state", // no params; returns 1 if you have else 0
   "13031": "set_3ds_network_eula_accept_state", // makes the Ninteno 3DS Network TOS screen appear which will prompt you to accept
-  // update 2nd February 2026
   "13050": "get_gamecoin_num", // no params; returns the amount of Play Coins the player has
   "13051": "sub_gamecoin_num", // params: (int: count) reduces the player's Play Coins by count. A negative count will do nothing and you cannot subtract past 0 Play Coins and a float input will get truncated to an integer (and the same range checks apply) - overflows do not work either (in short increasing playcoins is impossible)
   "13052": "get_flag_info2",
@@ -738,7 +719,6 @@
   "13662": "get_chara_param_info4",
   "13663": "get_chara_param_info5",
   "13666": "get_dist_scale", // params: (string/hash: EntityHandle) returns float scale
-  // context clues
   "13668": "set_bike_state",
   "13669": "get_chara_base_yokai_info2",
   "13670": "get_chara_base_yokai_info3",
@@ -755,7 +735,6 @@
   "13731": "search_text_info4",
   "13732": "get_system_text", // params: (TextID) returns the system text found at data\res\text\system_text_<locale>.cfg.bin associated with that ID
   "13733": "string_get_by_texttype", // params: (string: CfgBinName, hash: TextID) i.e("winposeshopmenu_text", $local2) opens data\res\text\menuwinposeshopmenu_text_engb.cfg.bin and returns the string with TextID $local2
-  //Added Feb. 20th. (Official Names) Source: YW1 Mobile binary
   "13734": "string_get_by_texttype_idx",
   "13735": "build_res_text",
   "13736": "delete_res_text",
@@ -772,10 +751,8 @@
   "13811": "get_map_name9",
   "13812": "get_oneplace_watch_point",
   "13900": "set_watch_rank", // params: (int: rank) 0 = E, 1 = D, 2 = C, 3 = B, 4 = A, 5 = S
-  // update 18th December 2025
   "13901": "get_watch_rank", // no params; 0 = E, 1 = D, 2 = C, 3 = B, 4 = A, 5 = S
   "13902": "finalize_state_change", // params: (int: isFinalise) after completing a quest run sub13902(1) - also used for QRs
-  // update 8th December 2025
   "13903": "set_quest_phase", // params: (int: QuestID, int: QuestPhase) sets the QuestPhase of a Quest to the specified value; note it's up to each quest to decide what a specific questphase means; with the exception of phase of 255 which, for any quest, means that quest is complete
   "13904": "get_quest_type", // params: (string/hash: QuestID) returns the QuestType; in YW2: 3 = Favor, 2 = Quest, 1 = Story Chapter
   "13905": "get_quest_title_id", // params: (hash/string: QuestID)
@@ -789,7 +766,6 @@
   "14004": "get_temp_bit_flag", // params: FlagID; returns a value between 0-1 corresponding to the value of said TempBitFlag (FLAG_INFO_3)
   "14005": "set_temp_byte_flag", // params: (int: FlagID, int: value; must be between 0-255)
   "14006": "get_temp_byte_flag", // params: FlagID; returns a value between 0-255 corresponding to the value of said TempByteFlag (FLAG_INFO_4)
-  // update 22th November 2025 (22/11/2025); official terms used for game-specific subs i.e. GlobalBitFlag is the official name confirmed by CExpression funcs
   "14011": "set_global_byte_flag", // params: (int: FlagID, int: value; must be between 0-255)
   "14012": "get_global_byte_flag", // params: FlagID; returns a value between 0-255 corresponding to the value of said GlobalByteFlag (FLAG_INFO_1)
   "14015": "ev_obj_restore",
@@ -813,7 +789,6 @@
   "14126": "delete_search_point_effect",
   "14130": "get_trophies", // params: (opt int: TrophyRarity; 0 = Bronze, 1 = Silver, 2 = Gold) returns the amount of trophies
   "14131": "get_obtained_trophies", // params: (opt int: TrophyRarity; 0 = Bronze, 1 = Silver, 2 = Gold) returns the amount of obtained trophies
-  // update: 29th November 2025
   "14132": "get_trophy_property", // params: (int: trophyIndex, int: property) property 0 returns the TrophyID, property 1 gets the TextID, property 2 gets icon index/rarity so 0 for bronze, 1 for silver and 2 for gold, and property 3 checks if you've unlocked the hint
   "14150": "get_settings_data", // params: (int: setting) in yw2, setting 0 = Wallpaper, 1 = Music, 2 = SFX, 3 = Show Clock, 4 = Objective Appearence 5 = Marker Appearence
   "14151": "set_settings_data", // params: (int: setting, int: value) in yw2, setting 0 = Wallpaper, 1 = Music, 2 = SFX, 3 = Show Clock, 4 = Objective Appearence 5 = Marker Appearence
@@ -827,12 +802,10 @@
   "14530": "delete_filter", // params: (hash/string: targetElement, float: unkNum)
   "14540": "set_filter_fade", // params: (hash/string: targetElement, float: intensity)12
   "14800": "play_music", // param: (string: musicName)
-  // update 27th April 2026
   "14801": "play_music5", // params: (string/int: musName/trackNumber)
   "14802": "play_music2", // params: (musName)
   "14803": "play_music3", // params: (musName) - note: maybe rename to play_music_stream?
   "14804": "play_music4", // params: (string/int: musName/trackNumber) - seems to be mainly for sfx
-  // update 20th December 2025
   "14805": "is_music_playing", // params: (string: musicName)
   "14806": "smooth_end_music", // params: (string: musicName, optional float: fadeTime, optional int: stepCount)
   "14807": "is_music_fade_progress", // params: (int: MusicHandle) returns 1 if the music hasn't finished fading else 0
@@ -855,7 +828,6 @@
   "15128": "get_gym_points", // no params; gets the player's current GP
   "15129": "set_gym_points", // params: (int: GP) sets the player's current GP to the specified value
   "15135": "search_item_info2",
-  // update also 22th November 2025
   "15138": "get_item_property", // params: ItemID (can be hashed string or hashed int), ItemProperty (int from 0-15; 9 calls GetItemStockNum aka it gets the amount the player has of that item and 10 calls GetItemEquipNum)
   "15139": "search_item_info3",
   "15141": "get_flag_info9",
@@ -865,7 +837,6 @@
   "15150": "get_player_type", // no params; returns 2 if female (Katie/Hailey) otherwise the player is Male (Nate)
   "15151": "get_player_name", // no params; returns the player name (string)
   "15153": "get_party_chara_by_slot", // params: (int: slot) returns the BaseID of the character at the specified slot: 0 = Top-Left, 1 = Top-Middle, 2 = Top-Right, 3 = Bottom-Right, 4 = Bottom-Middle, 5 = Bottom-Left
-  // update 3rd Februrary 2026
   "15154": "get_chara_property_by_party_idx", // params: (int: Property, int: PartySlot) - propertyy undefined returns the handle, property 4 returns HP Rate (0f - 1f), 3 returns the actual HP, 5 is the same as property 4 but for the Soul Guage / params: (hash/string: BaseID) checks if the player has atleast one medal of that Yo-kai
   "15160": "get_yokai_property", // params: (int: property, ParamID) gets a property of said yokai's species (this obtains inter-yokai properties like the Yo-kai's attribute or ID, but not per-yokai stats like level and XP); 26 gets the Yo-kai's BaseID and 25 gets the Yo-kai's name linked to the BaseID, in yw1 propeties 0-27 but properties up to 30 are known to exist in yw2
   "15161": "get_battle_command_info2",
@@ -887,10 +858,8 @@
   "15226": "get_local_link_id", // no params; returns a CRC-32 ID that seems to be console specific i.e. maybe hash of LocalFriendCodeSeed - idk too lazy to check ;p
   "15240": "get_flag_info12",
   "15260": "get_qr_result",
-  // update 15th April 2026
   "15270": "get_player_metadata", // params: (int: Metadata) 5 = total play time in seconds
   "15298": "generic_reserve_handle", // no params;
-  // update 4th Februrary 2026
   "15300": "set_yokai_level", // params: (hash: Yo-kai Handle, int: level)
   "15310": "heal_party", //no params
   "15320": "get_item_equip_info4",
@@ -928,7 +897,6 @@
   "15607": "get_chara_bone",
   "15608": "effect_play4",
   "15609": "effect_stop2",
-  // update: 25th November 2025
   "15610": "load_emodel",
   "15611": "delete_emodel", // params: (string/hash: vfx)
   "15612": "is_emodel_loading", // no params; returns 1 if the vfx is still being loaded else 0
@@ -993,7 +961,6 @@
   "16514": "load_anm_by_handle",
   "16515": "load_chara_by_handle",
   "16526": "load_anm_by_filepath",
-  // update 9th December 2025
   "16527": "load_xi2", // params: (string: object2D, string: FilePath)
   "16532": "get_game_locale", // params: (int: showExtended) if showExtended is falsy or undefined, it gets the current locale the full list is: jp (Japanese), en (English), fr (French), de (German), it (Italian), es (Spanish), zh (Chinese), ko (Korean), nl (Dutch), pt (Portugese), ru (Russian), tw (Taiwanese) but if it's 1 (truthy) it shows the lg variant too i.e. frca for French (Canada) or esus for Spanish (US) etc
   "16550": "get_bg_process_state7",
@@ -1026,7 +993,6 @@
   "21305": "set_shadow_raycast",
   "22000": "is_chara_evp_not_over", // no params;
   "22002": "set_chara_evp_motion", // params: (hash/string: handle, string: animation, opt int: unk, opt float: speed?)
-  // "22002": "set_chara_motion_state", // TODO: verify key, collides with 22002 (set_chara_evp_motion). params: (string/hash: handle, string: anim, uint/int: flags, int: unkSetTo0)
   "22003": "is_chara_evp_motion_not_over", // params: (hash/string: handle)
   "22011": "set_map_shadow",
   "22012": "set_rot",
